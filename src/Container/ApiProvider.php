@@ -77,6 +77,7 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\User\Validator\UserValidatorUpd
 use Phalcon\Api\Domain\Infrastructure\DataSource\Validation\AbsInt;
 use Phalcon\Api\Domain\Infrastructure\Encryption\TokenCache;
 use Phalcon\Api\Domain\Infrastructure\Encryption\TokenCacheInterface;
+use Phalcon\Api\Domain\Infrastructure\Encryption\TokenIdentity;
 use Phalcon\Api\Domain\Infrastructure\Encryption\TokenManager;
 use Phalcon\Api\Domain\Infrastructure\Encryption\TokenManagerInterface;
 use Phalcon\Api\Domain\Infrastructure\Env\EnvManager;
@@ -85,6 +86,7 @@ use Phalcon\Api\Responder\ApiErrorResponder;
 use Phalcon\Api\Responder\ApiResponder;
 use Phalcon\Cache\AdapterFactory;
 use Phalcon\Cache\Cache;
+use Phalcon\Container\Resolver\Lazy\EnvDefault as LazyEnvDefault;
 use Phalcon\Container\Resolver\Lazy\Get as LazyGet;
 use Phalcon\Contracts\ADR\Responder\Responder as ResponderContract;
 use Phalcon\Contracts\Container\Service\Collection;
@@ -383,6 +385,18 @@ class ApiProvider extends AdrProvider
             }
         );
         $container->setAlias(FilterInterface::class, 'filter');
+
+        /**
+         * The issuer is one application-wide value. EnvDefault rather than
+         * EnvManager, so this survives the removal of EnvManager.
+         */
+        $container
+            ->set(TokenIdentity::class, TokenIdentity::class)
+            ->setArgument(
+                'issuer',
+                new LazyEnvDefault('TOKEN_ISSUER', 'https://rest-api.phalcon.io')
+            )
+        ;
     }
 
     /**
