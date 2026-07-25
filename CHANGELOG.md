@@ -42,6 +42,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The domain layer is now `Action → Handler → Repository`. The Service, Facade,
+  CommandBus, HandlerLocator, CommandFactory and Command layers are gone —
+  44 source files whose combined behavior was forwarding an unchanged value to
+  the next hop. Handlers receive the sanitized input DTO directly, and each
+  action names its handler by concrete type, so the container no longer pins a
+  single action. No HTTP response changed.
 - Value objects declare their serialized fields explicitly instead of deriving
   them from `get_object_vars()`. A property no longer reaches a response body
   merely by existing.
