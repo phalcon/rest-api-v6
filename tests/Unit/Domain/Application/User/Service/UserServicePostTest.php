@@ -139,10 +139,14 @@ final class UserServicePostTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
+        /**
+         * usr_email is uniquely indexed and rows are never cleaned up between
+         * runs, so a Faker address can collide with one left by an earlier run.
+         */
         $payload = $service->__invoke(
             [
                 'status'        => 1,
-                'email'         => $userData['usr_email'],
+                'email'         => uniqid('ignored-tokens-') . '@example.com',
                 'password'      => $this->getStrongPassword(),
                 'nameFirst'     => $userData['usr_name_first'],
                 'nameLast'      => $userData['usr_name_last'],

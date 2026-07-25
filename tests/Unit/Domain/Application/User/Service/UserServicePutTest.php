@@ -524,4 +524,92 @@ final class UserServicePutTest extends AbstractUnitTestCase
         $actual   = $storedUser[0]['usr_password'];
         $this->assertNotSame($expected, $actual);
     }
+
+    /**
+     * The security claim is that the token credentials cannot be set or
+     * changed. Creation is guarded by UserServicePostTest; this guards the
+     * other half.
+     *
+     * The property holds structurally - UserMapper::db() does not emit those
+     * three columns, so preUpdate() has nothing to overwrite them with - but
+     * that is exactly the kind of guarantee a later edit removes silently, so
+     * it is pinned against the persisted row here.
+     */
+    public function testUpdateCannotAlterTokenCredentials(): void
+    {
+        /** @var UserPutService $service */
+        $service = $this->container->get(UserPutService::class);
+        /** @var UserMapper $userMapper */
+        $userMapper = $this->container->get(UserMapper::class);
+        /** @var Registry $registry */
+        $registry = $this->container->get(Registry::class);
+
+        $migration = new UsersMigration($this->getConnection());
+        $dbUser    = $this->getNewUser($migration);
+        $userId    = $dbUser['usr_id'];
+
+        $userData           = $this->getNewUserData();
+        $userData['usr_id'] = $userId;
+
+        /**
+         * $userData is a db record. We need a domain object here
+         */
+        $domainUser = $userMapper->domain($userData);
+        /**
+         * Store the domain user in the registry - to be used for *_usr_id
+         * field updates
+         */
+        $registry->set('user', $domainUser);
+
+        /**
+         * A legitimate change rides along with the three fields a client must
+         * not be able to touch, so the assertions below can tell "the update
+         * refused the token fields" apart from "the update did nothing".
+         */
+        $nameFirst = uniqid('name-first-');
+
+        $payload = $service->__invoke(
+            [
+                'id'            => $userId,
+                'status'        => $dbUser['usr_status_flag'],
+                'nameFirst'     => $nameFirst,
+                'issuer'        => 'https://attacker.example',
+                'tokenId'       => 'attacker-token-id',
+                'tokenPassword' => 'attacker-secret',
+            ]
+        );
+
+        $expected = Status::UPDATED;
+        $actual   = $payload->getStatus();
+        $this->assertSame($expected, $actual);
+
+        $storedUser = $this->getFromDatabase(
+            'co_users',
+            [
+                'usr_id' => $userId,
+            ]
+        );
+
+        /**
+         * The legitimate change landed, so the update really did write.
+         */
+        $expected = $nameFirst;
+        $actual   = $storedUser[0]['usr_name_first'];
+        $this->assertSame($expected, $actual);
+
+        /**
+         * The three the client named did not move.
+         */
+        $expected = $dbUser['usr_issuer'];
+        $actual   = $storedUser[0]['usr_issuer'];
+        $this->assertSame($expected, $actual);
+
+        $expected = $dbUser['usr_token_id'];
+        $actual   = $storedUser[0]['usr_token_id'];
+        $this->assertSame($expected, $actual);
+
+        $expected = $dbUser['usr_token_password'];
+        $actual   = $storedUser[0]['usr_token_password'];
+        $this->assertSame($expected, $actual);
+    }
 }

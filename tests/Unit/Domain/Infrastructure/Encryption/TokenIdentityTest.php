@@ -106,11 +106,22 @@ final class TokenIdentityTest extends AbstractUnitTestCase
          */
         $builder = new Builder(new Hmac('sha512'));
 
-        $builder->setPassphrase($first);
+        $signed = $builder
+            ->setPassphrase($first)
+            ->getToken()
+            ->getToken()
+        ;
 
         $expected = $first;
         $actual   = $builder->getPassphrase();
         $this->assertSame($expected, $actual);
+
+        /**
+         * Accepting the passphrase is not the same as signing with it, so the
+         * token is actually produced here rather than assumed.
+         */
+        $this->assertIsString($signed);
+        $this->assertNotEmpty($signed);
 
         $this->assertMatchesRegularExpression('#^Aa1![0-9a-f]{64}$#', $first);
     }
