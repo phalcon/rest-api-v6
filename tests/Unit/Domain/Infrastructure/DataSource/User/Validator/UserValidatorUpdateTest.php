@@ -14,7 +14,8 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Infrastructure\DataSource\User\Validator;
 
 use Faker\Factory as FakerFactory;
-use Phalcon\Api\Domain\Application\User\Command\UserCommandFactory;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\Sanitizer\UserSanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Validator\UserValidatorUpdate;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 
@@ -22,13 +23,13 @@ final class UserValidatorUpdateTest extends AbstractUnitTestCase
 {
     public function testError(): void
     {
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
         /** @var UserValidatorUpdate $validator */
         $validator = $this->container->get(UserValidatorUpdate::class);
 
         $input     = [];
-        $userInput = $factory->update($input);
+        $userInput = UserInput::new($sanitizer, $input);
 
         $result = $validator->validate($userInput);
         $actual = $result->getErrors();
@@ -43,7 +44,7 @@ final class UserValidatorUpdateTest extends AbstractUnitTestCase
             'id'    => 1,
             'email' => 'not-email',
         ];
-        $userInput = $factory->update($input);
+        $userInput = UserInput::new($sanitizer, $input);
 
         /** @var UserValidatorUpdate $validator */
         $validator = $this->container->get(UserValidatorUpdate::class);
@@ -59,8 +60,8 @@ final class UserValidatorUpdateTest extends AbstractUnitTestCase
 
     public function testSuccess(): void
     {
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
         /** @var UserValidatorUpdate $validator */
         $validator = $this->container->get(UserValidatorUpdate::class);
         $faker     = FakerFactory::create();
@@ -74,7 +75,7 @@ final class UserValidatorUpdateTest extends AbstractUnitTestCase
             'tokenId'       => $faker->uuid(),
         ];
 
-        $userInput = $factory->update($input);
+        $userInput = UserInput::new($sanitizer, $input);
 
         $result = $validator->validate($userInput);
         $actual = $result->getErrors();

@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper;
 
-use Phalcon\Api\Domain\Application\User\Command\UserPutCommand;
 use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\User;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 
 /**
@@ -35,7 +35,7 @@ final class UserMapper implements UserMapperInterface
      */
     public function db(CommandInterface|ValueObjectInterface $user): array
     {
-        /** @var UserPutCommand $user */
+        /** @var UserInput $user */
         return [
             'usr_id'             => $user->id,
             'usr_status_flag'    => $user->status,

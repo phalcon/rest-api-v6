@@ -15,10 +15,9 @@ namespace Phalcon\Api\Domain\Application\User\Handler;
 
 use PDOException;
 use Phalcon\ADR\Payload\Payload;
-use Phalcon\Api\Domain\Application\User\Command\UserPutCommand;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\Constants\Dates;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\User;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 use Phalcon\Api\Domain\Infrastructure\Enums\Http\HttpCodesEnum;
 use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
@@ -32,13 +31,13 @@ final class UserPutHandler extends AbstractUserPutPostHandler
     /**
      * Delete a user.
      *
-     * @param CommandInterface $command
+     * @param UserInput $input
      *
      * @return PayloadContract
      */
-    public function __invoke(CommandInterface $command): PayloadContract
+    public function __invoke(UserInput $input): PayloadContract
     {
-        $validation = $this->validator->validate($command);
+        $validation = $this->validator->validate($input);
         if (!$validation->isValid()) {
             return Payload::invalid($validation->getErrors());
         }
@@ -46,8 +45,7 @@ final class UserPutHandler extends AbstractUserPutPostHandler
         /**
          * Check if the user exists, If not, return an error
          */
-        /** @var UserPutCommand $command */
-        $domainUser = $this->repository->findById($command->id);
+        $domainUser = $this->repository->findById($input->id);
 
         if (null === $domainUser) {
             return Payload::notFound([['Record(s) not found']]);
@@ -56,7 +54,7 @@ final class UserPutHandler extends AbstractUserPutPostHandler
         /**
          * Array for updating
          */
-        $user = $this->mapper->db($command);
+        $user = $this->mapper->db($input);
 
         /**
          * Pre-update checks and manipulations
@@ -67,7 +65,7 @@ final class UserPutHandler extends AbstractUserPutPostHandler
          * Update the record
          */
         try {
-            $userId = $this->repository->update($command->id, $user);
+            $userId = $this->repository->update($input->id, $user);
         } catch (PDOException $ex) {
             /**
              * Fire the event to the listeners

@@ -14,8 +14,9 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Application\User\Handler;
 
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\User\Command\UserCommandFactory;
 use Phalcon\Api\Domain\Application\User\Handler\UserDeleteHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\Sanitizer\UserSanitizer;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\UsersMigration;
 
@@ -25,8 +26,8 @@ final class UserHandlerDeleteTest extends AbstractUnitTestCase
     {
         /** @var UserDeleteHandler $handler */
         $handler = $this->container->get(UserDeleteHandler::class);
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
         /**
          * We need to ask for a user to be deleted with an ID that does not
          * exist in the database. To ensure that, we will create a user,
@@ -36,7 +37,7 @@ final class UserHandlerDeleteTest extends AbstractUnitTestCase
         $dbUser    = $this->getNewUser($migration);
         $userId    = $dbUser['usr_id'];
 
-        $command = $factory->delete(['id' => $userId]);
+        $command = UserInput::new($sanitizer, ['id' => $userId]);
         $payload = $handler->__invoke($command);
 
         $expected = Status::DELETED;
@@ -71,10 +72,10 @@ final class UserHandlerDeleteTest extends AbstractUnitTestCase
     {
         /** @var UserDeleteHandler $handler */
         $handler = $this->container->get(UserDeleteHandler::class);
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
 
-        $command = $factory->delete(['id' => 0]);
+        $command = UserInput::new($sanitizer, ['id' => 0]);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_FOUND;

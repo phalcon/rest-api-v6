@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Application\User\Handler;
 
 use Phalcon\ADR\Payload\Payload;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\HandlerInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Transformer\Transformer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\User;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapperInterface;
@@ -34,7 +33,7 @@ use function array_filter;
  * @phpstan-import-type TUserDomainToDbRecord from UserTypes
  * @phpstan-import-type TUserDbRecordOptional from UserTypes
  */
-abstract class AbstractUserPutPostHandler implements HandlerInterface
+abstract class AbstractUserPutPostHandler
 {
     /**
      * @param ValidatorInterface      $validator

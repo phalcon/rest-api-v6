@@ -18,10 +18,6 @@ use Phalcon\ADR\ErrorResponder;
 use Phalcon\Api\Action\Auth\PostAuthLogin;
 use Phalcon\Api\Action\Auth\PostAuthLogout;
 use Phalcon\Api\Action\Auth\PostAuthRefresh;
-use Phalcon\Api\Action\User\DeleteUser;
-use Phalcon\Api\Action\User\GetUser;
-use Phalcon\Api\Action\User\PostUser;
-use Phalcon\Api\Action\User\PutUser;
 use Phalcon\Api\Domain\Application\Auth\Command\AuthCommandFactory;
 use Phalcon\Api\Domain\Application\Auth\Command\AuthCommandFactoryInterface;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthLoginPostHandler;
@@ -32,14 +28,8 @@ use Phalcon\Api\Domain\Application\Auth\Service\AuthLogoutPostService;
 use Phalcon\Api\Domain\Application\Auth\Service\AuthRefreshPostService;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPostHandler;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPutHandler;
-use Phalcon\Api\Domain\Application\User\Command\UserCommandFactory;
-use Phalcon\Api\Domain\Application\User\Command\UserCommandFactoryInterface;
 use Phalcon\Api\Domain\Application\User\Handler\UserPostHandler;
 use Phalcon\Api\Domain\Application\User\Handler\UserPutHandler;
-use Phalcon\Api\Domain\Application\User\Service\UserDeleteService;
-use Phalcon\Api\Domain\Application\User\Service\UserGetService;
-use Phalcon\Api\Domain\Application\User\Service\UserPostService;
-use Phalcon\Api\Domain\Application\User\Service\UserPutService;
 use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandBus;
 use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandBusInterface;
 use Phalcon\Api\Domain\Infrastructure\CommandBus\ContainerHandlerLocator;
@@ -141,10 +131,6 @@ class ApiProvider extends AdrProvider
             PostAuthLogin::class   => AuthLoginPostService::class,
             PostAuthLogout::class  => AuthLogoutPostService::class,
             PostAuthRefresh::class => AuthRefreshPostService::class,
-            DeleteUser::class      => UserDeleteService::class,
-            GetUser::class         => UserGetService::class,
-            PostUser::class        => UserPostService::class,
-            PutUser::class         => UserPutService::class,
         ];
 
         foreach ($pins as $actionClass => $serviceClass) {
@@ -282,7 +268,6 @@ class ApiProvider extends AdrProvider
     {
         $pins = [
             [AuthCommandFactoryInterface::class, AuthCommandFactory::class, AuthSanitizer::class],
-            [UserCommandFactoryInterface::class, UserCommandFactory::class, UserSanitizer::class],
         ];
 
         /**

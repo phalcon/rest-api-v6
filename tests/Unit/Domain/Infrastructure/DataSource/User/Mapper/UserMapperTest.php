@@ -14,9 +14,10 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Infrastructure\DataSource\User\Mapper;
 
 use Faker\Factory as FakerFactory;
-use Phalcon\Api\Domain\Application\User\Command\UserCommandFactory;
 use Phalcon\Api\Domain\Infrastructure\Constants\Dates;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\Sanitizer\UserSanitizer;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 
 use function json_encode;
@@ -25,8 +26,8 @@ final class UserMapperTest extends AbstractUnitTestCase
 {
     public function testDb(): void
     {
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
         $faker   = FakerFactory::create();
 
         $preferences     = [
@@ -55,7 +56,7 @@ final class UserMapperTest extends AbstractUnitTestCase
             'updatedUserId' => $faker->numberBetween(1, 1000),
         ];
 
-        $user = $factory->update($input);
+        $user = UserInput::new($sanitizer, $input);
 
         /** @var UserMapper $mapper */
         $mapper = $this->container->get(UserMapper::class);

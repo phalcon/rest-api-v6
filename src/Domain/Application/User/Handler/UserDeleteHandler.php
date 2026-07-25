@@ -14,15 +14,13 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Application\User\Handler;
 
 use Phalcon\ADR\Payload\Payload;
-use Phalcon\Api\Domain\Application\User\Command\UserDeleteCommand;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\HandlerInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Transformer\Transformer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\User;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepositoryInterface;
 use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
 
-final readonly class UserDeleteHandler implements HandlerInterface
+final readonly class UserDeleteHandler
 {
     /**
      * @param UserRepositoryInterface $repository
@@ -37,14 +35,13 @@ final readonly class UserDeleteHandler implements HandlerInterface
     /**
      * Delete a user.
      *
-     * @param CommandInterface $command
+     * @param UserInput $input
      *
      * @return PayloadContract
      */
-    public function __invoke(CommandInterface $command): PayloadContract
+    public function __invoke(UserInput $input): PayloadContract
     {
-        /** @var UserDeleteCommand $command */
-        $userId = $command->id;
+        $userId = $input->id;
 
         /**
          * Success

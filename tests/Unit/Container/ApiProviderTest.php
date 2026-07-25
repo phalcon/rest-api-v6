@@ -23,7 +23,7 @@ use Phalcon\Api\Domain\Application\Auth\Handler\AuthRefreshPostHandler;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyGetHandler;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPostHandler;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPutHandler;
-use Phalcon\Api\Domain\Application\User\Facade\UserFacade;
+use Phalcon\Api\Domain\Application\User\Handler\UserGetHandler;
 use Phalcon\Api\Domain\Application\User\Handler\UserPostHandler;
 use Phalcon\Api\Domain\Application\User\Handler\UserPutHandler;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Validator\AuthLoginValidator;
@@ -50,7 +50,7 @@ final class ApiProviderTest extends AbstractUnitTestCase
 
         $wanted = [
             CompanyGetHandler::class,
-            UserFacade::class,
+            UserGetHandler::class,
             AuthFacade::class,
             Connection::class,
             Cache::class,

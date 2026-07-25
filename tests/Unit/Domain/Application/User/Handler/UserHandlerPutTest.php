@@ -16,10 +16,11 @@ namespace Phalcon\Api\Tests\Unit\Domain\Application\User\Handler;
 use DateTimeImmutable;
 use PDOException;
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\User\Command\UserCommandFactory;
 use Phalcon\Api\Domain\Application\User\Handler\UserPutHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepository;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\Sanitizer\UserSanitizer;
 use Phalcon\Api\Domain\Infrastructure\Encryption\Security;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\UsersMigration;
@@ -35,8 +36,8 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
         $registry = $this->container->get(Registry::class);
-        /** @var UserCommandFactory $factory */
-        $factory  = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
         $userData = $this->getNewUserData();
 
         $userData['usr_id'] = 1;
@@ -76,7 +77,7 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $registry->set('user', $updateUser);
 
         $updateUser = $updateUser->toArray();
-        $command    = $factory->update($updateUser);
+        $command    = UserInput::new($sanitizer, $updateUser);
         $payload    = $handler->__invoke($command);
 
         $expected = Status::ERROR;
@@ -97,8 +98,8 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
         $registry = $this->container->get(Registry::class);
-        /** @var UserCommandFactory $factory */
-        $factory  = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
         $userData = $this->getNewUserData();
 
         $userData['usr_id'] = 1;
@@ -141,7 +142,7 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $registry->set('user', $updateUser);
 
         $updateUser = $updateUser->toArray();
-        $command    = $factory->update($updateUser);
+        $command    = UserInput::new($sanitizer, $updateUser);
         $payload    = $handler->__invoke($command);
 
         $expected = Status::ERROR;
@@ -161,8 +162,8 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
         $registry = $this->container->get(Registry::class);
-        /** @var UserCommandFactory $factory */
-        $factory  = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
         $userData = $this->getNewUserData();
 
         $userData['usr_id'] = 1;
@@ -198,7 +199,7 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $registry->set('user', $updateUser);
 
         $updateUser = $updateUser->toArray();
-        $command    = $factory->update($updateUser);
+        $command    = UserInput::new($sanitizer, $updateUser);
         $payload    = $handler->__invoke($command);
 
         $expected = Status::NOT_FOUND;
@@ -220,8 +221,8 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
         $registry = $this->container->get(Registry::class);
-        /** @var UserCommandFactory $factory */
-        $factory  = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
         $userData = $this->getNewUserData();
 
         $userData['usr_email'] = 'wrong-email';
@@ -238,7 +239,7 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $registry->set('user', $updateUser);
 
         $updateUser = $updateUser->toArray();
-        $command    = $factory->update($updateUser);
+        $command    = UserInput::new($sanitizer, $updateUser);
         $payload    = $handler->__invoke($command);
 
         $expected = Status::NOT_VALID;
@@ -263,8 +264,8 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
         $registry = $this->container->get(Registry::class);
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
 
         $migration          = new UsersMigration($this->getConnection());
         $dbUser             = $this->getNewUser($migration);
@@ -299,7 +300,7 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $domainData = $domainUser->toArray() + [
             'password' => $userData['usr_password'],
         ];
-        $command    = $factory->update($domainData);
+        $command    = UserInput::new($sanitizer, $domainData);
         $payload    = $handler->__invoke($command);
 
         $expected = Status::UPDATED;
@@ -403,8 +404,8 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
         $registry = $this->container->get(Registry::class);
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
 
         $migration = new UsersMigration($this->getConnection());
         $dbUser    = $this->getNewUser($migration);
@@ -442,7 +443,7 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $domainData = $domainUser->toArray() + [
             'password' => $userData['usr_password'],
         ];
-        $command    = $factory->update($domainData);
+        $command    = UserInput::new($sanitizer, $domainData);
         $payload    = $handler->__invoke($command);
 
         $expected = Status::UPDATED;

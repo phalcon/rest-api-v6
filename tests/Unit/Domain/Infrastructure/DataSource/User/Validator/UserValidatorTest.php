@@ -14,7 +14,8 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Infrastructure\DataSource\User\Validator;
 
 use Faker\Factory as FakerFactory;
-use Phalcon\Api\Domain\Application\User\Command\UserCommandFactory;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\Sanitizer\UserSanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Validator\UserValidator;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 
@@ -22,13 +23,13 @@ final class UserValidatorTest extends AbstractUnitTestCase
 {
     public function testError(): void
     {
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
         /** @var UserValidator $validator */
         $validator = $this->container->get(UserValidator::class);
 
         $input     = [];
-        $userInput = $factory->insert($input);
+        $userInput = UserInput::new($sanitizer, $input);
 
         $result = $validator->validate($userInput);
         $actual = $result->getErrors();
@@ -44,8 +45,8 @@ final class UserValidatorTest extends AbstractUnitTestCase
 
     public function testSuccess(): void
     {
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
         /** @var UserValidator $validator */
         $validator = $this->container->get(UserValidator::class);
         $faker     = FakerFactory::create();
@@ -55,7 +56,7 @@ final class UserValidatorTest extends AbstractUnitTestCase
             'password' => $faker->password(),
         ];
 
-        $userInput = $factory->insert($input);
+        $userInput = UserInput::new($sanitizer, $input);
 
         $result = $validator->validate($userInput);
         $actual = $result->getErrors();

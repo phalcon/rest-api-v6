@@ -15,9 +15,9 @@ namespace Phalcon\Api\Domain\Application\User\Handler;
 
 use PDOException;
 use Phalcon\ADR\Payload\Payload;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\Constants\Dates;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\User;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 use Phalcon\Api\Domain\Infrastructure\Enums\Http\HttpCodesEnum;
 use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
@@ -31,13 +31,13 @@ final class UserPostHandler extends AbstractUserPutPostHandler
     /**
      * Create a user.
      *
-     * @param CommandInterface $command
+     * @param UserInput $input
      *
      * @return PayloadContract
      */
-    public function __invoke(CommandInterface $command): PayloadContract
+    public function __invoke(UserInput $input): PayloadContract
     {
-        $validation = $this->validator->validate($command);
+        $validation = $this->validator->validate($input);
         if (!$validation->isValid()) {
             return Payload::invalid($validation->getErrors());
         }
@@ -45,7 +45,7 @@ final class UserPostHandler extends AbstractUserPutPostHandler
         /**
          * Array for inserting
          */
-        $user = $this->mapper->db($command);
+        $user = $this->mapper->db($input);
 
         /**
          * Pre-insert checks and manipulations

@@ -14,8 +14,9 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Application\User\Handler;
 
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\User\Command\UserCommandFactory;
 use Phalcon\Api\Domain\Application\User\Handler\UserGetHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\Sanitizer\UserSanitizer;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\UsersMigration;
 
@@ -25,10 +26,10 @@ final class UserHandlerGetTest extends AbstractUnitTestCase
     {
         /** @var UserGetHandler $handler */
         $handler = $this->container->get(UserGetHandler::class);
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
 
-        $command = $factory->get([]);
+        $command = UserInput::new($sanitizer, []);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_FOUND;
@@ -46,14 +47,14 @@ final class UserHandlerGetTest extends AbstractUnitTestCase
     {
         /** @var UserGetHandler $handler */
         $handler = $this->container->get(UserGetHandler::class);
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
 
         $migration = new UsersMigration($this->getConnection());
         $dbUser    = $this->getNewUser($migration);
         $userId    = $dbUser['usr_id'];
 
-        $command = $factory->get(['id' => $userId]);
+        $command = UserInput::new($sanitizer, ['id' => $userId]);
         $payload = $handler->__invoke($command);
 
         $expected = Status::SUCCESS;
@@ -121,10 +122,10 @@ final class UserHandlerGetTest extends AbstractUnitTestCase
     {
         /** @var UserGetHandler $handler */
         $handler = $this->container->get(UserGetHandler::class);
-        /** @var UserCommandFactory $factory */
-        $factory = $this->container->get(UserCommandFactory::class);
+        /** @var UserSanitizer $sanitizer */
+        $sanitizer = $this->container->get(UserSanitizer::class);
 
-        $command = $factory->get(['id' => 999999]);
+        $command = UserInput::new($sanitizer, ['id' => 999999]);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_FOUND;

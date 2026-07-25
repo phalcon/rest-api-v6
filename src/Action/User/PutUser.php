@@ -13,17 +13,31 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Action\User;
 
-use Phalcon\Api\Action\AbstractAction;
+use Phalcon\Api\Domain\Application\User\Handler\UserPutHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\Sanitizer\UserSanitizer;
+use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
+use Phalcon\Contracts\ADR\Responder\Responder;
+use Phalcon\Http\ResponseInterface;
 
 /**
  * PUT /user/{id}
  */
-final class PutUser extends AbstractAction
+final class PutUser extends AbstractUserAction
 {
+    public function __construct(
+        private readonly UserPutHandler $handler,
+        UserSanitizer $sanitizer,
+        Responder $responder,
+        ResponseInterface $response,
+    ) {
+        parent::__construct($sanitizer, $responder, $response);
+    }
+
     /**
      * The trailing segment becomes an int named "id". A segment failing the
      * match throws RouteNotFound, so a non-numeric id answers 404 rather
-     * than reaching the service with a garbage identifier.
+     * than reaching the handler with a garbage identifier.
      *
      * @return array<string, array<string, string>>
      */
@@ -32,5 +46,15 @@ final class PutUser extends AbstractAction
         return [
             'id' => ['type' => 'int', 'match' => '\\d+'],
         ];
+    }
+
+    /**
+     * @param UserInput $input
+     *
+     * @return PayloadContract
+     */
+    protected function handle(UserInput $input): PayloadContract
+    {
+        return ($this->handler)($input);
     }
 }
