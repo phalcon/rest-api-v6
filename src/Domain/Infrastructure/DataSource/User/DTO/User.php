@@ -14,9 +14,13 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO;
 
 use Phalcon\Api\Domain\Infrastructure\DataSource\AbstractValueObject;
+use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 
 use function trim;
 
+/**
+ * @phpstan-import-type TUser from UserTypes
+ */
 final class User extends AbstractValueObject
 {
     /**
@@ -67,5 +71,34 @@ final class User extends AbstractValueObject
         return trim(
             ($this->nameLast ?? '') . ', ' . ($this->nameFirst ?? '') . ' ' . ($this->nameMiddle ?? '')
         );
+    }
+
+    /**
+     * password, tokenPassword, tokenId and issuer are deliberately absent.
+     * They are authentication material - tokenPassword is the HMAC secret that
+     * JWTToken signs and verifies with - and no client has a reason to read
+     * any of them. The properties stay on the object because
+     * AuthLoginPostHandler verifies against password and JWTToken signs with
+     * tokenPassword.
+     *
+     * @return TUser
+     */
+    public function toArray(): array
+    {
+        return [
+            'id'            => $this->id,
+            'status'        => $this->status,
+            'email'         => $this->email,
+            'namePrefix'    => $this->namePrefix,
+            'nameFirst'     => $this->nameFirst,
+            'nameMiddle'    => $this->nameMiddle,
+            'nameLast'      => $this->nameLast,
+            'nameSuffix'    => $this->nameSuffix,
+            'preferences'   => $this->preferences,
+            'createdDate'   => $this->createdDate,
+            'createdUserId' => $this->createdUserId,
+            'updatedDate'   => $this->updatedDate,
+            'updatedUserId' => $this->updatedUserId,
+        ];
     }
 }

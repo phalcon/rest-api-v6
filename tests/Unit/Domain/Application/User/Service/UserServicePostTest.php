@@ -25,7 +25,6 @@ use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Support\Registry;
 
 use function array_key_first;
-use function str_starts_with;
 use function strip_tags;
 use function uniqid;
 
@@ -67,7 +66,17 @@ final class UserServicePostTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        $domainData = $domainUser->toArray();
+        /**
+         * toArray() is the response shape and deliberately omits
+         * authentication material; the create validator still requires it
+         * on input, so it is restored here from the raw fixture data.
+         */
+        $domainData = $domainUser->toArray() + [
+            'password'      => $userData['usr_password'],
+            'issuer'        => $userData['usr_issuer'],
+            'tokenPassword' => $userData['usr_token_password'],
+            'tokenId'       => $userData['usr_token_id'],
+        ];
 
         $payload = $service->__invoke($domainData);
 
@@ -124,7 +133,17 @@ final class UserServicePostTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        $domainData = $domainUser->toArray();
+        /**
+         * toArray() is the response shape and deliberately omits
+         * authentication material; the create validator still requires it
+         * on input, so it is restored here from the raw fixture data.
+         */
+        $domainData = $domainUser->toArray() + [
+            'password'      => $userData['usr_password'],
+            'issuer'        => $userData['usr_issuer'],
+            'tokenPassword' => $userData['usr_token_password'],
+            'tokenId'       => $userData['usr_token_id'],
+        ];
 
         $payload = $service->__invoke($domainData);
 
@@ -218,7 +237,17 @@ final class UserServicePostTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        $domainData = $domainUser->toArray();
+        /**
+         * toArray() is the response shape and deliberately omits
+         * authentication material; the create validator still requires it
+         * on input, so it is restored here from the raw fixture data.
+         */
+        $domainData = $domainUser->toArray() + [
+            'password'      => $userData['usr_password'],
+            'issuer'        => $userData['usr_issuer'],
+            'tokenPassword' => $userData['usr_token_password'],
+            'tokenId'       => $userData['usr_token_id'],
+        ];
 
         $payload = $service->__invoke($domainData);
 
@@ -242,9 +271,6 @@ final class UserServicePostTest extends AbstractUnitTestCase
         $actual   = $data['email'];
         $this->assertSame($expected, $actual);
 
-        $actual = str_starts_with($data['password'], '$argon2i$');
-        $this->assertTrue($actual);
-
         $expected = strip_tags($domainData['namePrefix']);
         $actual   = $data['namePrefix'];
         $this->assertSame($expected, $actual);
@@ -263,18 +289,6 @@ final class UserServicePostTest extends AbstractUnitTestCase
 
         $expected = strip_tags($domainData['nameSuffix']);
         $actual   = $data['nameSuffix'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['issuer'];
-        $actual   = $data['issuer'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['tokenPassword'];
-        $actual   = $data['tokenPassword'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['tokenId'];
-        $actual   = $data['tokenId'];
         $this->assertSame($expected, $actual);
 
         $actual = $data['preferences'];
@@ -324,7 +338,17 @@ final class UserServicePostTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        $domainData = $domainUser->toArray();
+        /**
+         * toArray() is the response shape and deliberately omits
+         * authentication material; the create validator still requires it
+         * on input, so it is restored here from the raw fixture data.
+         */
+        $domainData = $domainUser->toArray() + [
+            'password'      => $userData['usr_password'],
+            'issuer'        => $userData['usr_issuer'],
+            'tokenPassword' => $userData['usr_token_password'],
+            'tokenId'       => $userData['usr_token_id'],
+        ];
 
         $payload = $service->__invoke($domainData);
 
@@ -348,9 +372,6 @@ final class UserServicePostTest extends AbstractUnitTestCase
         $actual   = $data['email'];
         $this->assertSame($expected, $actual);
 
-        $actual = str_starts_with($data['password'], '$argon2i$');
-        $this->assertTrue($actual);
-
         $expected = strip_tags($domainData['namePrefix']);
         $actual   = $data['namePrefix'];
         $this->assertSame($expected, $actual);
@@ -369,18 +390,6 @@ final class UserServicePostTest extends AbstractUnitTestCase
 
         $expected = strip_tags($domainData['nameSuffix']);
         $actual   = $data['nameSuffix'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['issuer'];
-        $actual   = $data['issuer'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['tokenPassword'];
-        $actual   = $data['tokenPassword'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['tokenId'];
-        $actual   = $data['tokenId'];
         $this->assertSame($expected, $actual);
 
         $actual = $data['preferences'];

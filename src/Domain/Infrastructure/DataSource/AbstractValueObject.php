@@ -17,8 +17,6 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\Company\CompanyTypes;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 
-use function get_object_vars;
-
 /**
  * @phpstan-import-type TCompany from CompanyTypes
  * @phpstan-import-type TUser from UserTypes
@@ -26,13 +24,14 @@ use function get_object_vars;
 abstract class AbstractValueObject implements ValueObjectInterface
 {
     /**
-     * @return TUser|TCompany
+     * The wire shape of a value object is declared, never derived.
+     *
+     * This used to be get_object_vars($this), which meant a property reached
+     * the response body simply by existing. User carries the password hash and
+     * the per-user JWT signing secret, so GET /user/{id} handed out everything
+     * needed to forge that user's tokens.
+     *
+     * @return TCompany|TUser
      */
-    public function toArray(): array
-    {
-        /** @var TUser|TCompany $vars */
-        $vars = get_object_vars($this);
-
-        return $vars;
-    }
+    abstract public function toArray(): array;
 }

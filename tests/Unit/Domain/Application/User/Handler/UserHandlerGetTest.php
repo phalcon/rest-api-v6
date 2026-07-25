@@ -76,10 +76,6 @@ final class UserHandlerGetTest extends AbstractUnitTestCase
         $actual   = $user['email'];
         $this->assertSame($expected, $actual);
 
-        $expected = $dbUser['usr_password'];
-        $actual   = $user['password'];
-        $this->assertSame($expected, $actual);
-
         $expected = $dbUser['usr_name_prefix'];
         $actual   = $user['namePrefix'];
         $this->assertSame($expected, $actual);
@@ -98,18 +94,6 @@ final class UserHandlerGetTest extends AbstractUnitTestCase
 
         $expected = $dbUser['usr_name_suffix'];
         $actual   = $user['nameSuffix'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $dbUser['usr_issuer'];
-        $actual   = $user['issuer'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $dbUser['usr_token_password'];
-        $actual   = $user['tokenPassword'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $dbUser['usr_token_id'];
-        $actual   = $user['tokenId'];
         $this->assertSame($expected, $actual);
 
         $expected = $dbUser['usr_preferences'];

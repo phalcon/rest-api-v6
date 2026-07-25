@@ -309,9 +309,6 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $actual   = $data['email'];
         $this->assertSame($expected, $actual);
 
-        $actual = str_starts_with($data['password'], '$argon2i$');
-        $this->assertTrue($actual);
-
         $expected = strip_tags($domainData['namePrefix']);
         $actual   = $data['namePrefix'];
         $this->assertSame($expected, $actual);
@@ -330,18 +327,6 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
 
         $expected = strip_tags($domainData['nameSuffix']);
         $actual   = $data['nameSuffix'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['issuer'];
-        $actual   = $data['issuer'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['tokenPassword'];
-        $actual   = $data['tokenPassword'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['tokenId'];
-        $actual   = $data['tokenId'];
         $this->assertSame($expected, $actual);
 
         $expected = '';
@@ -431,9 +416,6 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $actual   = $data['email'];
         $this->assertSame($expected, $actual);
 
-        $actual = str_starts_with($data['password'], '$argon2i$');
-        $this->assertTrue($actual);
-
         $expected = strip_tags($domainData['namePrefix']);
         $actual   = $data['namePrefix'];
         $this->assertSame($expected, $actual);
@@ -452,18 +434,6 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
 
         $expected = strip_tags($domainData['nameSuffix']);
         $actual   = $data['nameSuffix'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['issuer'];
-        $actual   = $data['issuer'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['tokenPassword'];
-        $actual   = $data['tokenPassword'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $domainData['tokenId'];
-        $actual   = $data['tokenId'];
         $this->assertSame($expected, $actual);
 
         $expected = '';

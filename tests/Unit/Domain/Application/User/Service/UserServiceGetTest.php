@@ -40,6 +40,29 @@ final class UserServiceGetTest extends AbstractUnitTestCase
         $this->assertSame($expected, $actual);
     }
 
+    public function testServiceOmitsAuthenticationMaterial(): void
+    {
+        /** @var UserGetService $service */
+        $service = $this->container->get(UserGetService::class);
+
+        $migration = new UsersMigration($this->getConnection());
+        $dbUser    = $this->getNewUser($migration);
+
+        $payload = $service->__invoke(
+            [
+                'id' => $dbUser['usr_id'],
+            ]
+        );
+
+        $result = $payload->getResult();
+        $user   = $result[array_key_first($result)];
+
+        $this->assertArrayNotHasKey('password', $user);
+        $this->assertArrayNotHasKey('tokenPassword', $user);
+        $this->assertArrayNotHasKey('tokenId', $user);
+        $this->assertArrayNotHasKey('issuer', $user);
+    }
+
     public function testServiceWithUserId(): void
     {
         /** @var UserGetService $service */
@@ -75,10 +98,6 @@ final class UserServiceGetTest extends AbstractUnitTestCase
         $actual   = $user['email'];
         $this->assertSame($expected, $actual);
 
-        $expected = $dbUser['usr_password'];
-        $actual   = $user['password'];
-        $this->assertSame($expected, $actual);
-
         $expected = $dbUser['usr_name_prefix'];
         $actual   = $user['namePrefix'];
         $this->assertSame($expected, $actual);
@@ -97,18 +116,6 @@ final class UserServiceGetTest extends AbstractUnitTestCase
 
         $expected = $dbUser['usr_name_suffix'];
         $actual   = $user['nameSuffix'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $dbUser['usr_issuer'];
-        $actual   = $user['issuer'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $dbUser['usr_token_password'];
-        $actual   = $user['tokenPassword'];
-        $this->assertSame($expected, $actual);
-
-        $expected = $dbUser['usr_token_id'];
-        $actual   = $user['tokenId'];
         $this->assertSame($expected, $actual);
 
         $expected = $dbUser['usr_preferences'];

@@ -57,15 +57,11 @@ final class UserTest extends AbstractUnitTestCase
             'id'            => $userData['usr_id'],
             'status'        => $userData['usr_status_flag'],
             'email'         => $userData['usr_email'],
-            'password'      => $userData['usr_password'],
             'namePrefix'    => $userData['usr_name_prefix'],
             'nameFirst'     => $userData['usr_name_first'],
             'nameMiddle'    => $userData['usr_name_middle'],
             'nameLast'      => $userData['usr_name_last'],
             'nameSuffix'    => $userData['usr_name_suffix'],
-            'issuer'        => $userData['usr_issuer'],
-            'tokenPassword' => $userData['usr_token_password'],
-            'tokenId'       => $userData['usr_token_id'],
             'preferences'   => $userData['usr_preferences'],
             'createdDate'   => $userData['usr_created_date'],
             'createdUserId' => $userData['usr_created_usr_id'],
@@ -74,5 +70,50 @@ final class UserTest extends AbstractUnitTestCase
         ];
         $actual   = $user->toArray();
         $this->assertSame($expected, $actual);
+    }
+
+    public function testOmitsAuthenticationMaterial(): void
+    {
+        $userData           = $this->getNewUserData();
+        $userData['usr_id'] = rand(1, 100);
+
+        $user = new User(
+            $userData['usr_id'],
+            $userData['usr_status_flag'],
+            $userData['usr_email'],
+            $userData['usr_password'],
+            $userData['usr_name_prefix'],
+            $userData['usr_name_first'],
+            $userData['usr_name_middle'],
+            $userData['usr_name_last'],
+            $userData['usr_name_suffix'],
+            $userData['usr_issuer'],
+            $userData['usr_token_password'],
+            $userData['usr_token_id'],
+            $userData['usr_preferences'],
+            $userData['usr_created_date'],
+            $userData['usr_created_usr_id'],
+            $userData['usr_updated_date'],
+            $userData['usr_updated_usr_id'],
+        );
+
+        $actual = $user->toArray();
+
+        /**
+         * tokenPassword is the HMAC secret JWTToken signs and verifies with.
+         * Together with issuer, tokenId and id it is everything needed to mint
+         * a valid token for this user, so none of the four may be serialized.
+         */
+        $this->assertArrayNotHasKey('password', $actual);
+        $this->assertArrayNotHasKey('tokenPassword', $actual);
+        $this->assertArrayNotHasKey('tokenId', $actual);
+        $this->assertArrayNotHasKey('issuer', $actual);
+
+        /**
+         * The properties themselves must remain - AuthLoginPostHandler
+         * verifies against password and JWTToken signs with tokenPassword.
+         */
+        $this->assertSame($userData['usr_password'], $user->password);
+        $this->assertSame($userData['usr_token_password'], $user->tokenPassword);
     }
 }

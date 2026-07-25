@@ -14,10 +14,8 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Infrastructure\DataSource;
 
 use Phalcon\Api\Domain\ADR\InputTypes;
-use Phalcon\Api\Domain\Infrastructure\DataSource\Company\CompanyTypes;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\SanitizerInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
-use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 
 use function get_object_vars;
 
@@ -32,9 +30,9 @@ use function get_object_vars;
  *
  * @phpstan-import-type TInputSanitize from InputTypes
  * @phpstan-import-type TAuthInput from InputTypes
- * @phpstan-import-type TCompany from CompanyTypes
- * @phpstan-import-type TUser from UserTypes
- * @phpstan-type TInputs TAuthInput|TCompany|TUser
+ * @phpstan-import-type TCompanyInput from InputTypes
+ * @phpstan-import-type TUserInput from InputTypes
+ * @phpstan-type TInputs TAuthInput|TCompanyInput|TUserInput
  */
 abstract class AbstractInputValueObject implements ValueObjectInterface
 {

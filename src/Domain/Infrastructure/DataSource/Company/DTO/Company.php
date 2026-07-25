@@ -14,7 +14,11 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO;
 
 use Phalcon\Api\Domain\Infrastructure\DataSource\AbstractValueObject;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\CompanyTypes;
 
+/**
+ * @phpstan-import-type TCompany from CompanyTypes
+ */
 final class Company extends AbstractValueObject
 {
     public function __construct(
@@ -34,5 +38,32 @@ final class Company extends AbstractValueObject
         public readonly ?string $updatedDate,
         public readonly ?int $updatedUserId,
     ) {
+    }
+
+    /**
+     * Nothing on a company is sensitive; this is the same shape
+     * get_object_vars() produced, now declared rather than derived.
+     *
+     * @return TCompany
+     */
+    public function toArray(): array
+    {
+        return [
+            'id'            => $this->id,
+            'name'          => $this->name,
+            'phone'         => $this->phone,
+            'email'         => $this->email,
+            'website'       => $this->website,
+            'addressLine1'  => $this->addressLine1,
+            'addressLine2'  => $this->addressLine2,
+            'city'          => $this->city,
+            'stateProvince' => $this->stateProvince,
+            'zipCode'       => $this->zipCode,
+            'country'       => $this->country,
+            'createdDate'   => $this->createdDate,
+            'createdUserId' => $this->createdUserId,
+            'updatedDate'   => $this->updatedDate,
+            'updatedUserId' => $this->updatedUserId,
+        ];
     }
 }
