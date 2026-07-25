@@ -66,17 +66,7 @@ final class UserServicePostTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        /**
-         * toArray() is the response shape and deliberately omits
-         * authentication material; the create validator still requires it
-         * on input, so it is restored here from the raw fixture data.
-         */
-        $domainData = $domainUser->toArray() + [
-            'password'      => $userData['usr_password'],
-            'issuer'        => $userData['usr_issuer'],
-            'tokenPassword' => $userData['usr_token_password'],
-            'tokenId'       => $userData['usr_token_id'],
-        ];
+        $domainData = $this->getCreateInput($userData);
 
         $payload = $service->__invoke($domainData);
 
@@ -133,17 +123,7 @@ final class UserServicePostTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        /**
-         * toArray() is the response shape and deliberately omits
-         * authentication material; the create validator still requires it
-         * on input, so it is restored here from the raw fixture data.
-         */
-        $domainData = $domainUser->toArray() + [
-            'password'      => $userData['usr_password'],
-            'issuer'        => $userData['usr_issuer'],
-            'tokenPassword' => $userData['usr_token_password'],
-            'tokenId'       => $userData['usr_token_id'],
-        ];
+        $domainData = $this->getCreateInput($userData);
 
         $payload = $service->__invoke($domainData);
 
@@ -182,13 +162,7 @@ final class UserServicePostTest extends AbstractUnitTestCase
 
         $userData = $this->getNewUserData();
 
-        unset(
-            $userData['usr_email'],
-            $userData['usr_password'],
-            $userData['usr_issuer'],
-            $userData['usr_token_password'],
-            $userData['usr_token_id']
-        );
+        unset($userData['usr_email']);
 
         /**
          * $userData is a db record. We need a domain object here
@@ -237,17 +211,7 @@ final class UserServicePostTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        /**
-         * toArray() is the response shape and deliberately omits
-         * authentication material; the create validator still requires it
-         * on input, so it is restored here from the raw fixture data.
-         */
-        $domainData = $domainUser->toArray() + [
-            'password'      => $userData['usr_password'],
-            'issuer'        => $userData['usr_issuer'],
-            'tokenPassword' => $userData['usr_token_password'],
-            'tokenId'       => $userData['usr_token_id'],
-        ];
+        $domainData = $this->getCreateInput($userData);
 
         $payload = $service->__invoke($domainData);
 
@@ -338,17 +302,7 @@ final class UserServicePostTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        /**
-         * toArray() is the response shape and deliberately omits
-         * authentication material; the create validator still requires it
-         * on input, so it is restored here from the raw fixture data.
-         */
-        $domainData = $domainUser->toArray() + [
-            'password'      => $userData['usr_password'],
-            'issuer'        => $userData['usr_issuer'],
-            'tokenPassword' => $userData['usr_token_password'],
-            'tokenId'       => $userData['usr_token_id'],
-        ];
+        $domainData = $this->getCreateInput($userData);
 
         $payload = $service->__invoke($domainData);
 
@@ -408,5 +362,29 @@ final class UserServicePostTest extends AbstractUnitTestCase
         $expected = 0;
         $actual   = $data['updatedUserId'];
         $this->assertSame($expected, $actual);
+    }
+
+    /**
+     * Builds the create-service input from raw usr_* fixture data.
+     *
+     * toArray() is the response shape and deliberately omits authentication
+     * material; the create validator still requires it on input, so it is
+     * restored here from the raw fixture data.
+     *
+     * @param array<string, mixed> $userData
+     *
+     * @return array<string, mixed>
+     */
+    private function getCreateInput(array $userData): array
+    {
+        /** @var UserMapper $userMapper */
+        $userMapper = $this->container->get(UserMapper::class);
+
+        return $userMapper->domain($userData)->toArray() + [
+            'password'      => $userData['usr_password'],
+            'issuer'        => $userData['usr_issuer'],
+            'tokenPassword' => $userData['usr_token_password'],
+            'tokenId'       => $userData['usr_token_id'],
+        ];
     }
 }

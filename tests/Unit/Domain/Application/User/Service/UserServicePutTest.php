@@ -24,6 +24,7 @@ use Phalcon\Api\Tests\Fixtures\Domain\Migrations\UsersMigration;
 use Phalcon\Support\Registry;
 
 use function date;
+use function str_starts_with;
 use function strip_tags;
 use function uniqid;
 
@@ -262,7 +263,8 @@ final class UserServicePutTest extends AbstractUnitTestCase
         $userData           = $this->getNewUserData();
         $userData['usr_id'] = $userId;
         /**
-         * Don't hash the password
+         * Don't hash the password - UserPutService must hash it, and the
+         * database assertion at the end of this test checks that it did
          */
         $userData['usr_password'] = $this->getStrongPassword();
 
@@ -278,7 +280,15 @@ final class UserServicePutTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        $domainData = $domainUser->toArray();
+        /**
+         * toArray() is the response shape and no longer carries the
+         * plaintext password; UserPutService still needs it on input to
+         * exercise processPassword()'s hashing, so it is restored here
+         * from the raw fixture data.
+         */
+        $domainData = $domainUser->toArray() + [
+            'password' => $userData['usr_password'],
+        ];
 
         $payload = $service->__invoke($domainData);
 
@@ -345,6 +355,25 @@ final class UserServicePutTest extends AbstractUnitTestCase
         $expected = $domainUser->id;
         $actual   = $data['updatedUserId'];
         $this->assertSame($expected, $actual);
+
+        /**
+         * The response no longer carries the password; assert the hashing
+         * that processPassword() performed against the persisted row
+         * instead.
+         */
+        $storedUser = $this->getFromDatabase(
+            'co_users',
+            [
+                'usr_id' => $userId,
+            ]
+        );
+
+        $actual = str_starts_with($storedUser[0]['usr_password'], '$argon2i$');
+        $this->assertTrue($actual);
+
+        $expected = $userData['usr_password'];
+        $actual   = $storedUser[0]['usr_password'];
+        $this->assertNotSame($expected, $actual);
     }
 
     public function testServiceSuccessEmptyDates(): void
@@ -365,7 +394,8 @@ final class UserServicePutTest extends AbstractUnitTestCase
         $userData           = $this->getNewUserData();
         $userData['usr_id'] = $userId;
         /**
-         * Don't hash the password
+         * Don't hash the password - UserPutService must hash it, and the
+         * database assertion at the end of this test checks that it did
          */
         $userData['usr_password'] = $this->getStrongPassword();
 
@@ -383,7 +413,15 @@ final class UserServicePutTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        $domainData = $domainUser->toArray();
+        /**
+         * toArray() is the response shape and no longer carries the
+         * plaintext password; UserPutService still needs it on input to
+         * exercise processPassword()'s hashing, so it is restored here
+         * from the raw fixture data.
+         */
+        $domainData = $domainUser->toArray() + [
+            'password' => $userData['usr_password'],
+        ];
 
         $payload = $service->__invoke($domainData);
 
@@ -450,5 +488,24 @@ final class UserServicePutTest extends AbstractUnitTestCase
         $expected = $domainUser->id;
         $actual   = $data['updatedUserId'];
         $this->assertSame($expected, $actual);
+
+        /**
+         * The response no longer carries the password; assert the hashing
+         * that processPassword() performed against the persisted row
+         * instead.
+         */
+        $storedUser = $this->getFromDatabase(
+            'co_users',
+            [
+                'usr_id' => $userId,
+            ]
+        );
+
+        $actual = str_starts_with($storedUser[0]['usr_password'], '$argon2i$');
+        $this->assertTrue($actual);
+
+        $expected = $userData['usr_password'];
+        $actual   = $storedUser[0]['usr_password'];
+        $this->assertNotSame($expected, $actual);
     }
 }

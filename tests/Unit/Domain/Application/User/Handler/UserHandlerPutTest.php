@@ -271,7 +271,8 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $userData           = $this->getNewUserData();
         $userData['usr_id'] = $userId;
         /**
-         * Don't hash the password
+         * Don't hash the password - UserPutHandler must hash it, and the
+         * database assertion at the end of this test checks that it did
          */
         $userData['usr_password'] = $this->getStrongPassword();
 
@@ -287,7 +288,15 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        $domainData = $domainUser->toArray();
+        /**
+         * toArray() is the response shape and no longer carries the
+         * plaintext password; UserPutHandler still needs it on input to
+         * exercise processPassword()'s hashing, so it is restored here
+         * from the raw fixture data.
+         */
+        $domainData = $domainUser->toArray() + [
+            'password' => $userData['usr_password'],
+        ];
         $command    = $factory->update($domainData);
         $payload    = $handler->__invoke($command);
 
@@ -354,6 +363,25 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $expected = $domainUser->id;
         $actual   = $data['updatedUserId'];
         $this->assertSame($expected, $actual);
+
+        /**
+         * The response no longer carries the password; assert the hashing
+         * that processPassword() performed against the persisted row
+         * instead.
+         */
+        $storedUser = $this->getFromDatabase(
+            'co_users',
+            [
+                'usr_id' => $userId,
+            ]
+        );
+
+        $actual = str_starts_with($storedUser[0]['usr_password'], '$argon2i$');
+        $this->assertTrue($actual);
+
+        $expected = $userData['usr_password'];
+        $actual   = $storedUser[0]['usr_password'];
+        $this->assertNotSame($expected, $actual);
     }
 
     public function testHandlerSuccessEmptyDates(): void
@@ -376,7 +404,8 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $userData           = $this->getNewUserData();
         $userData['usr_id'] = $userId;
         /**
-         * Don't hash the password
+         * Don't hash the password - UserPutHandler must hash it, and the
+         * database assertion at the end of this test checks that it did
          */
         $userData['usr_password'] = $this->getStrongPassword();
 
@@ -394,7 +423,15 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
          */
         $registry->set('user', $domainUser);
 
-        $domainData = $domainUser->toArray();
+        /**
+         * toArray() is the response shape and no longer carries the
+         * plaintext password; UserPutHandler still needs it on input to
+         * exercise processPassword()'s hashing, so it is restored here
+         * from the raw fixture data.
+         */
+        $domainData = $domainUser->toArray() + [
+            'password' => $userData['usr_password'],
+        ];
         $command    = $factory->update($domainData);
         $payload    = $handler->__invoke($command);
 
@@ -461,5 +498,24 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $expected = $domainUser->id;
         $actual   = $data['updatedUserId'];
         $this->assertSame($expected, $actual);
+
+        /**
+         * The response no longer carries the password; assert the hashing
+         * that processPassword() performed against the persisted row
+         * instead.
+         */
+        $storedUser = $this->getFromDatabase(
+            'co_users',
+            [
+                'usr_id' => $userId,
+            ]
+        );
+
+        $actual = str_starts_with($storedUser[0]['usr_password'], '$argon2i$');
+        $this->assertTrue($actual);
+
+        $expected = $userData['usr_password'];
+        $actual   = $storedUser[0]['usr_password'];
+        $this->assertNotSame($expected, $actual);
     }
 }
