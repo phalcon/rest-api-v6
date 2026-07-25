@@ -14,7 +14,8 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Infrastructure\DataSource\Company\Validator;
 
 use Faker\Factory as FakerFactory;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Validator\CompanyValidator;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 
@@ -22,13 +23,13 @@ final class CompanyValidatorTest extends AbstractUnitTestCase
 {
     public function testError(): void
     {
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
         /** @var CompanyValidator $validator */
         $validator = $this->container->get(CompanyValidator::class);
 
         $input        = [];
-        $companyInput = $factory->insert($input);
+        $companyInput = CompanyInput::new($sanitizer, $input);
 
         $result = $validator->validate($companyInput);
         $actual = $result->getErrors();
@@ -44,8 +45,8 @@ final class CompanyValidatorTest extends AbstractUnitTestCase
 
     public function testSuccess(): void
     {
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
         /** @var CompanyValidator $validator */
         $validator = $this->container->get(CompanyValidator::class);
         $faker     = FakerFactory::create();
@@ -55,7 +56,7 @@ final class CompanyValidatorTest extends AbstractUnitTestCase
             'email' => $faker->safeEmail(),
         ];
 
-        $companyInput = $factory->insert($input);
+        $companyInput = CompanyInput::new($sanitizer, $input);
 
         $result = $validator->validate($companyInput);
         $actual = $result->getErrors();

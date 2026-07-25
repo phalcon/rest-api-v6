@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper;
 
-use Phalcon\Api\Domain\Application\Company\Command\CompanyPutCommand;
 use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\CompanyTypes;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\Company;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyCollection;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 
 /**
@@ -36,7 +36,7 @@ final class CompanyMapper implements CompanyMapperInterface
      */
     public function db(CommandInterface|ValueObjectInterface $company): array
     {
-        /** @var CompanyPutCommand $company */
+        /** @var CompanyInput $company */
         return [
             'com_id'             => $company->id,
             'com_name'           => $company->name,

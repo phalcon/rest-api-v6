@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Domain\Infrastructure\Listeners;
 
-use Phalcon\Api\Domain\Infrastructure\CommandBus\HandlerInterface;
 use Phalcon\Events\Event;
 use Phalcon\Logger\LoggerInterface;
 
@@ -27,14 +26,19 @@ final readonly class DbErrorListener
     }
 
     /**
-     * @param Event            $event
-     * @param HandlerInterface $handler
+     * The second argument is whatever fired the event - a handler. It is typed
+     * as object rather than a handler contract because handlers no longer share
+     * one: they are plain classes with concrete signatures, and this listener
+     * only ever needs the class name.
+     *
+     * @param Event  $event
+     * @param object $handler
      *
      * @return void
      */
     public function pdoError(
         Event $event,
-        HandlerInterface $handler
+        object $handler
     ): void {
         $class = get_class($handler);
         /** @var string $data */

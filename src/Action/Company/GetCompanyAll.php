@@ -13,7 +13,12 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Action\Company;
 
-use Phalcon\Api\Action\AbstractAction;
+use Phalcon\Api\Domain\Application\Company\Handler\CompanyGetManyHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
+use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
+use Phalcon\Contracts\ADR\Responder\Responder;
+use Phalcon\Http\ResponseInterface;
 
 /**
  * GET /company/all
@@ -22,6 +27,24 @@ use Phalcon\Api\Action\AbstractAction;
  * two-segment name first; /company/1 falls through to GetCompany.
  *
  */
-final class GetCompanyAll extends AbstractAction
+final class GetCompanyAll extends AbstractCompanyAction
 {
+    public function __construct(
+        private readonly CompanyGetManyHandler $handler,
+        CompanySanitizer $sanitizer,
+        Responder $responder,
+        ResponseInterface $response,
+    ) {
+        parent::__construct($sanitizer, $responder, $response);
+    }
+
+    /**
+     * @param CompanyInput $input
+     *
+     * @return PayloadContract
+     */
+    protected function handle(CompanyInput $input): PayloadContract
+    {
+        return ($this->handler)($input);
+    }
 }

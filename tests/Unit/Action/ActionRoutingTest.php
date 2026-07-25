@@ -15,7 +15,6 @@ namespace Phalcon\Api\Tests\Unit\Action;
 
 use Phalcon\ADR\Exceptions\RouteNotFound;
 use Phalcon\ADR\Router\AttributeFilter;
-use Phalcon\Api\Action\AbstractAction;
 use Phalcon\Api\Action\Auth\PostAuthLogin;
 use Phalcon\Api\Action\Auth\PostAuthLogout;
 use Phalcon\Api\Action\Auth\PostAuthRefresh;
@@ -80,7 +79,11 @@ final class ActionRoutingTest extends AbstractUnitTestCase
 
             $action = $this->mockWithoutConstructor($class);
 
-            $this->assertInstanceOf(AbstractAction::class, $action);
+            /**
+             * There is no longer one shared action base - each resource has its
+             * own, because each builds a different input DTO. The contract that
+             * matters is the one the dispatcher checks.
+             */
             $this->assertInstanceOf(Action::class, $action);
         }
     }

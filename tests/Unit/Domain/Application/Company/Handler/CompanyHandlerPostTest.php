@@ -16,11 +16,12 @@ namespace Phalcon\Api\Tests\Unit\Domain\Application\Company\Handler;
 use DateTimeImmutable;
 use PDOException;
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPostHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper\CompanyMapper;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper\CompanyMapperInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Repository\CompanyRepository;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Support\Registry;
@@ -54,8 +55,8 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
         $registry = $this->container->get(Registry::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
         $userData              = $this->getNewUserData();
         $userData['usr_id']    = 1;
@@ -74,7 +75,7 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $registry->set('user', $domainUser);
 
         $domainData = $domainCompany->toArray();
-        $command    = $factory->insert($domainData);
+        $command    = CompanyInput::new($sanitizer, $domainData);
         $payload    = $handler->__invoke($command);
 
         $expected = Status::ERROR;
@@ -116,8 +117,8 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
         $registry = $this->container->get(Registry::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
         $userData              = $this->getNewUserData();
         $userData['usr_id']    = 1;
@@ -136,7 +137,7 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $registry->set('user', $domainUser);
 
         $domainData = $domainCompany->toArray();
-        $command    = $factory->insert($domainData);
+        $command    = CompanyInput::new($sanitizer, $domainData);
         $payload    = $handler->__invoke($command);
 
         $expected = Status::ERROR;
@@ -156,8 +157,8 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $handler = $this->container->get(CompanyPostHandler::class);
         /** @var CompanyMapper $companyMapper */
         $companyMapper = $this->container->get(CompanyMapper::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
         $companyData = $this->getNewCompanyData();
 
@@ -171,7 +172,7 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
          */
         $domainCompany = $companyMapper->domain($companyData);
         $domainData    = $domainCompany->toArray();
-        $command       = $factory->insert($domainData);
+        $command       = CompanyInput::new($sanitizer, $domainData);
         $payload       = $handler->__invoke($command);
 
         $expected = Status::NOT_VALID;
@@ -199,8 +200,8 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
         $registry = $this->container->get(Registry::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
         $userData              = $this->getNewUserData();
         $userData['usr_id']    = 1;
@@ -220,7 +221,7 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $registry->set('user', $domainUser);
 
         $domainData = $domainCompany->toArray();
-        $command    = $factory->insert($domainData);
+        $command    = CompanyInput::new($sanitizer, $domainData);
         $payload    = $handler->__invoke($command);
 
         $expected = Status::CREATED;
@@ -304,8 +305,8 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
         $registry = $this->container->get(Registry::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
         $userData              = $this->getNewUserData();
         $userData['usr_id']    = 1;
@@ -334,7 +335,7 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
          */
         $domainCompany = $companyMapper->domain($companyData);
         $domainData    = $domainCompany->toArray();
-        $command       = $factory->insert($domainData);
+        $command       = CompanyInput::new($sanitizer, $domainData);
         $payload       = $handler->__invoke($command);
 
         $expected = Status::CREATED;

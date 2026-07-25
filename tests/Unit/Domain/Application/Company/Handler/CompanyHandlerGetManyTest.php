@@ -14,8 +14,9 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Application\Company\Handler;
 
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyGetManyHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\CompaniesMigration;
 
@@ -28,8 +29,8 @@ final class CompanyHandlerGetManyTest extends AbstractUnitTestCase
     {
         /** @var CompanyGetManyHandler $handler */
         $handler = $this->container->get(CompanyGetManyHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
         $companyMigration = new CompaniesMigration($this->getConnection());
         $companyName1 = uniqid('companyName');
@@ -44,7 +45,7 @@ final class CompanyHandlerGetManyTest extends AbstractUnitTestCase
         /**
          * Make the call
          */
-        $command = $factory->getMany([]);
+        $command = CompanyInput::new($sanitizer, []);
         $payload = $handler->__invoke($command);
 
         $expected = Status::SUCCESS;
@@ -86,7 +87,7 @@ final class CompanyHandlerGetManyTest extends AbstractUnitTestCase
         /**
          * Make the call for paginated
          */
-        $command = $factory->getMany(['page' => 2, 'perPage' => 2]);
+        $command = CompanyInput::new($sanitizer, ['page' => 2, 'perPage' => 2]);
         $payload = $handler->__invoke($command);
 
         $expected = Status::SUCCESS;
@@ -113,7 +114,7 @@ final class CompanyHandlerGetManyTest extends AbstractUnitTestCase
         /**
          * Make the call for name
          */
-        $command = $factory->getMany(['name' => $companyName1]);
+        $command = CompanyInput::new($sanitizer, ['name' => $companyName1]);
         $payload = $handler->__invoke($command);
 
         $expected = Status::SUCCESS;

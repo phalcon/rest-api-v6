@@ -13,11 +13,12 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Tests\Unit\Domain\Infrastructure\DataSource\Company\Repository;
 
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\Company;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyCollection;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyCriteria;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Repository\CompanyRepository;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\CompaniesMigration;
 
@@ -27,8 +28,8 @@ final class CompanyRepositoryTest extends AbstractUnitTestCase
 {
     public function testFind(): void
     {
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
         /** @var CompanyRepository $repository */
         $repository = $this->container->get(CompanyRepository::class);
 
@@ -41,7 +42,8 @@ final class CompanyRepositoryTest extends AbstractUnitTestCase
         $company4 = $this->getNewCompany($migration);
         $company5 = $this->getNewCompany($migration);
 
-        $command  = $factory->getMany(
+        $command  = CompanyInput::new(
+            $sanitizer,
             [
                 'page'    => 1,
                 'perPage' => 10,
@@ -80,7 +82,8 @@ final class CompanyRepositoryTest extends AbstractUnitTestCase
         $actual   = $companies[$company5['com_id']]->id;
         $this->assertSame($expected, $actual);
 
-        $command   = $factory->getMany(
+        $command   = CompanyInput::new(
+            $sanitizer,
             [
                 'name'    => $companyName,
                 'page'    => 1,

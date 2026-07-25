@@ -14,17 +14,18 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Infrastructure\DataSource\Company\Mapper;
 
 use Faker\Factory as FakerFactory;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Infrastructure\Constants\Dates;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper\CompanyMapper;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 
 final class CompanyMapperTest extends AbstractUnitTestCase
 {
     public function testDb(): void
     {
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
         $faker   = FakerFactory::create();
 
         $createdDate = $faker->date(Dates::DATE_TIME_FORMAT);
@@ -48,7 +49,7 @@ final class CompanyMapperTest extends AbstractUnitTestCase
             'updatedUserId' => $faker->numberBetween(1, 1000),
         ];
 
-        $company = $factory->update($input);
+        $company = CompanyInput::new($sanitizer, $input);
 
         /** @var CompanyMapper $mapper */
         $mapper = $this->container->get(CompanyMapper::class);

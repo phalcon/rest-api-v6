@@ -18,11 +18,6 @@ use Phalcon\ADR\ErrorResponder;
 use Phalcon\Api\Action\Auth\PostAuthLogin;
 use Phalcon\Api\Action\Auth\PostAuthLogout;
 use Phalcon\Api\Action\Auth\PostAuthRefresh;
-use Phalcon\Api\Action\Company\DeleteCompany;
-use Phalcon\Api\Action\Company\GetCompany;
-use Phalcon\Api\Action\Company\GetCompanyAll;
-use Phalcon\Api\Action\Company\PostCompany;
-use Phalcon\Api\Action\Company\PutCompany;
 use Phalcon\Api\Action\User\DeleteUser;
 use Phalcon\Api\Action\User\GetUser;
 use Phalcon\Api\Action\User\PostUser;
@@ -35,15 +30,8 @@ use Phalcon\Api\Domain\Application\Auth\Handler\AuthRefreshPostHandler;
 use Phalcon\Api\Domain\Application\Auth\Service\AuthLoginPostService;
 use Phalcon\Api\Domain\Application\Auth\Service\AuthLogoutPostService;
 use Phalcon\Api\Domain\Application\Auth\Service\AuthRefreshPostService;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactoryInterface;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPostHandler;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPutHandler;
-use Phalcon\Api\Domain\Application\Company\Service\CompanyDeleteService;
-use Phalcon\Api\Domain\Application\Company\Service\CompanyGetManyService;
-use Phalcon\Api\Domain\Application\Company\Service\CompanyGetService;
-use Phalcon\Api\Domain\Application\Company\Service\CompanyPostService;
-use Phalcon\Api\Domain\Application\Company\Service\CompanyPutService;
 use Phalcon\Api\Domain\Application\User\Command\UserCommandFactory;
 use Phalcon\Api\Domain\Application\User\Command\UserCommandFactoryInterface;
 use Phalcon\Api\Domain\Application\User\Handler\UserPostHandler;
@@ -153,11 +141,6 @@ class ApiProvider extends AdrProvider
             PostAuthLogin::class   => AuthLoginPostService::class,
             PostAuthLogout::class  => AuthLogoutPostService::class,
             PostAuthRefresh::class => AuthRefreshPostService::class,
-            DeleteCompany::class   => CompanyDeleteService::class,
-            GetCompany::class      => CompanyGetService::class,
-            GetCompanyAll::class   => CompanyGetManyService::class,
-            PostCompany::class     => CompanyPostService::class,
-            PutCompany::class      => CompanyPutService::class,
             DeleteUser::class      => UserDeleteService::class,
             GetUser::class         => UserGetService::class,
             PostUser::class        => UserPostService::class,
@@ -299,7 +282,6 @@ class ApiProvider extends AdrProvider
     {
         $pins = [
             [AuthCommandFactoryInterface::class, AuthCommandFactory::class, AuthSanitizer::class],
-            [CompanyCommandFactoryInterface::class, CompanyCommandFactory::class, CompanySanitizer::class],
             [UserCommandFactoryInterface::class, UserCommandFactory::class, UserSanitizer::class],
         ];
 

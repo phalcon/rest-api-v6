@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Application\Company\Handler;
 
 use Phalcon\ADR\Payload\Payload;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\HandlerInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\CompanyTypes;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\Company;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper\CompanyMapperInterface;
@@ -32,7 +31,7 @@ use function array_filter;
  * @phpstan-import-type TCompanyDomainToDbRecord from CompanyTypes
  * @phpstan-import-type TCompanyDbRecordOptional from CompanyTypes
  */
-abstract class AbstractCompanyPutPostHandler implements HandlerInterface
+abstract class AbstractCompanyPutPostHandler
 {
     /**
      * @param ValidatorInterface         $validator

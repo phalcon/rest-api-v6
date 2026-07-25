@@ -14,8 +14,9 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Application\Company\Handler;
 
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyGetHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\CompaniesMigration;
 
@@ -27,11 +28,8 @@ final class CompanyHandlerGetTest extends AbstractUnitTestCase
     {
         /** @var CompanyGetHandler $handler */
         $handler = $this->container->get(CompanyGetHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
 
-        $command = $factory->get([]);
-        $payload = $handler->__invoke($command);
+        $payload = $handler($this->getInput([]));
 
         $expected = Status::NOT_FOUND;
         $actual   = $payload->getStatus();
@@ -48,16 +46,13 @@ final class CompanyHandlerGetTest extends AbstractUnitTestCase
     {
         /** @var CompanyGetHandler $handler */
         $handler = $this->container->get(CompanyGetHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
 
         $companyMigration = new CompaniesMigration($this->getConnection());
 
         $dbCompany = $this->getNewCompany($companyMigration);
         $companyId = $dbCompany['com_id'];
 
-        $command = $factory->get(['id' => $companyId]);
-        $payload = $handler->__invoke($command);
+        $payload = $handler($this->getInput(['id' => $companyId]));
 
         $expected = Status::SUCCESS;
         $actual   = $payload->getStatus();
@@ -132,11 +127,8 @@ final class CompanyHandlerGetTest extends AbstractUnitTestCase
     {
         /** @var CompanyGetHandler $handler */
         $handler = $this->container->get(CompanyGetHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
 
-        $command = $factory->get(['id' => 999999]);
-        $payload = $handler->__invoke($command);
+        $payload = $handler($this->getInput(['id' => 999999]));
 
         $expected = Status::NOT_FOUND;
         $actual   = $payload->getStatus();
@@ -147,5 +139,21 @@ final class CompanyHandlerGetTest extends AbstractUnitTestCase
         $expected = [['Record(s) not found']];
         $actual   = $errors;
         $this->assertSame($expected, $actual);
+    }
+
+    /**
+     * The handler now takes the sanitized input straight from the action;
+     * there is no command factory in between any more.
+     *
+     * @param array<string, mixed> $raw
+     *
+     * @return CompanyInput
+     */
+    private function getInput(array $raw): CompanyInput
+    {
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
+
+        return CompanyInput::new($sanitizer, $raw);
     }
 }

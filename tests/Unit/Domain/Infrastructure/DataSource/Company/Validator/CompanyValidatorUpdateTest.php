@@ -14,7 +14,8 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Infrastructure\DataSource\Company\Validator;
 
 use Faker\Factory as FakerFactory;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Validator\CompanyValidatorUpdate;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 
@@ -22,13 +23,13 @@ final class CompanyValidatorUpdateTest extends AbstractUnitTestCase
 {
     public function testError(): void
     {
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
         /** @var CompanyValidatorUpdate $validator */
         $validator = $this->container->get(CompanyValidatorUpdate::class);
 
         $input        = [];
-        $companyInput = $factory->update($input);
+        $companyInput = CompanyInput::new($sanitizer, $input);
 
         $result = $validator->validate($companyInput);
         $actual = $result->getErrors();
@@ -43,7 +44,7 @@ final class CompanyValidatorUpdateTest extends AbstractUnitTestCase
             'id'    => 1,
             'email' => 'not-email',
         ];
-        $companyInput = $factory->update($input);
+        $companyInput = CompanyInput::new($sanitizer, $input);
 
         /** @var CompanyValidatorUpdate $validator */
         $validator = $this->container->get(CompanyValidatorUpdate::class);
@@ -59,8 +60,8 @@ final class CompanyValidatorUpdateTest extends AbstractUnitTestCase
 
     public function testSuccess(): void
     {
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
         /** @var CompanyValidatorUpdate $validator */
         $validator = $this->container->get(CompanyValidatorUpdate::class);
         $faker     = FakerFactory::create();
@@ -71,7 +72,7 @@ final class CompanyValidatorUpdateTest extends AbstractUnitTestCase
             'email' => $faker->safeEmail(),
         ];
 
-        $companyInput = $factory->update($input);
+        $companyInput = CompanyInput::new($sanitizer, $input);
 
         $result = $validator->validate($companyInput);
         $actual = $result->getErrors();

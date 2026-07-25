@@ -13,17 +13,31 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Action\Company;
 
-use Phalcon\Api\Action\AbstractAction;
+use Phalcon\Api\Domain\Application\Company\Handler\CompanyGetHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
+use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
+use Phalcon\Contracts\ADR\Responder\Responder;
+use Phalcon\Http\ResponseInterface;
 
 /**
  * GET /company/{id}
  */
-final class GetCompany extends AbstractAction
+final class GetCompany extends AbstractCompanyAction
 {
+    public function __construct(
+        private readonly CompanyGetHandler $handler,
+        CompanySanitizer $sanitizer,
+        Responder $responder,
+        ResponseInterface $response,
+    ) {
+        parent::__construct($sanitizer, $responder, $response);
+    }
+
     /**
      * The trailing segment becomes an int named "id". A segment failing the
      * match throws RouteNotFound, so a non-numeric id answers 404 rather
-     * than reaching the service with a garbage identifier.
+     * than reaching the handler with a garbage identifier.
      *
      * @return array<string, array<string, string>>
      */
@@ -32,5 +46,15 @@ final class GetCompany extends AbstractAction
         return [
             'id' => ['type' => 'int', 'match' => '\\d+'],
         ];
+    }
+
+    /**
+     * @param CompanyInput $input
+     *
+     * @return PayloadContract
+     */
+    protected function handle(CompanyInput $input): PayloadContract
+    {
+        return ($this->handler)($input);
     }
 }

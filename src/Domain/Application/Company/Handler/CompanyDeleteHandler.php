@@ -14,15 +14,13 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Application\Company\Handler;
 
 use Phalcon\ADR\Payload\Payload;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyDeleteCommand;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\HandlerInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\Company;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Repository\CompanyRepositoryInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Transformer\Transformer;
 use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
 
-final readonly class CompanyDeleteHandler implements HandlerInterface
+final readonly class CompanyDeleteHandler
 {
     /**
      * @param CompanyRepositoryInterface $repository
@@ -37,14 +35,13 @@ final readonly class CompanyDeleteHandler implements HandlerInterface
     /**
      * Delete a company.
      *
-     * @param CommandInterface $command
+     * @param CompanyInput $input
      *
      * @return PayloadContract
      */
-    public function __invoke(CommandInterface $command): PayloadContract
+    public function __invoke(CompanyInput $input): PayloadContract
     {
-        /** @var CompanyDeleteCommand $command */
-        $companyId = $command->id;
+        $companyId = $input->id;
 
         /**
          * Success

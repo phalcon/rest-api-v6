@@ -14,15 +14,14 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Application\Company\Handler;
 
 use Phalcon\ADR\Payload\Payload;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\HandlerInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\Company;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyCriteria;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Repository\CompanyRepositoryInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Transformer\Transformer;
 use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
 
-final readonly class CompanyGetManyHandler implements HandlerInterface
+final readonly class CompanyGetManyHandler
 {
     /**
      * @param CompanyRepositoryInterface $repository
@@ -37,13 +36,13 @@ final readonly class CompanyGetManyHandler implements HandlerInterface
     /**
      * Get a company.
      *
-     * @param CommandInterface $command
+     * @param CompanyInput $input
      *
      * @return PayloadContract
      */
-    public function __invoke(CommandInterface $command): PayloadContract
+    public function __invoke(CompanyInput $input): PayloadContract
     {
-        $criteria = CompanyCriteria::fromDto($command);
+        $criteria = CompanyCriteria::fromDto($input);
 
         $results = $this->repository->find($criteria);
 

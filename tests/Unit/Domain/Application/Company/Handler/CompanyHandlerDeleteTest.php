@@ -14,8 +14,9 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Application\Company\Handler;
 
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyDeleteHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\CompaniesMigration;
 
@@ -25,8 +26,8 @@ final class CompanyHandlerDeleteTest extends AbstractUnitTestCase
     {
         /** @var CompanyDeleteHandler $handler */
         $handler = $this->container->get(CompanyDeleteHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
         /**
          * We need to ask for a company to be deleted with an ID that does not
@@ -37,7 +38,7 @@ final class CompanyHandlerDeleteTest extends AbstractUnitTestCase
         $dbCompany = $this->getNewCompany($migration);
         $companyId = $dbCompany['com_id'];
 
-        $command = $factory->delete(['id' => $companyId]);
+        $command = CompanyInput::new($sanitizer, ['id' => $companyId]);
         $payload = $handler->__invoke($command);
 
         $expected = Status::DELETED;
@@ -72,10 +73,10 @@ final class CompanyHandlerDeleteTest extends AbstractUnitTestCase
     {
         /** @var CompanyDeleteHandler $handler */
         $handler = $this->container->get(CompanyDeleteHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
-        $command = $factory->delete(['id' => 0]);
+        $command = CompanyInput::new($sanitizer, ['id' => 0]);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_FOUND;

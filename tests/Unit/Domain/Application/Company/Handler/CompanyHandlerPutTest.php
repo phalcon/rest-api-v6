@@ -17,10 +17,11 @@ use DateTimeImmutable;
 use Faker\Factory;
 use PDOException;
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPutHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper\CompanyMapper;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Repository\CompanyRepository;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\CompaniesMigration;
@@ -68,8 +69,8 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
 
         /** @var CompanyPutHandler $handler */
         $handler = $this->container->get(CompanyPutHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
         /**
          * Update company
@@ -80,7 +81,7 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $updateCompany = $companyMapper->domain($companyData);
         $updateCompany = $updateCompany->toArray();
 
-        $command = $factory->update($updateCompany);
+        $command = CompanyInput::new($sanitizer, $updateCompany);
         $payload = $handler->__invoke($command);
 
         $expected = Status::ERROR;
@@ -136,8 +137,8 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
 
         /** @var CompanyPutHandler $handler */
         $handler = $this->container->get(CompanyPutHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
         $companyData           = $this->getNewCompanyData();
         $companyData['com_id'] = 1;
@@ -148,7 +149,7 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $updateCompany = $companyMapper->domain($companyData);
         $updateCompany = $updateCompany->toArray();
 
-        $command = $factory->update($updateCompany);
+        $command = CompanyInput::new($sanitizer, $updateCompany);
         $payload = $handler->__invoke($command);
 
         $expected = Status::ERROR;
@@ -182,8 +183,8 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
 
         /** @var CompanyPutHandler $handler */
         $handler = $this->container->get(CompanyPutHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
 
         /**
          * Update user
@@ -194,7 +195,7 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $updateCompany = $companyMapper->domain($companyData);
         $updateCompany = $updateCompany->toArray();
 
-        $command = $factory->update($updateCompany);
+        $command = CompanyInput::new($sanitizer, $updateCompany);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_FOUND;
@@ -212,8 +213,8 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
     {
         /** @var CompanyPutHandler $handler */
         $handler = $this->container->get(CompanyPutHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
         /** @var CompanyMapper $companyMapper */
         $companyMapper = $this->container->get(CompanyMapper::class);
         $companyData   = $this->getNewCompanyData();
@@ -227,7 +228,7 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $updateCompany = $companyMapper->domain($companyData);
         $updateCompany = $updateCompany->toArray();
 
-        $command = $factory->update($updateCompany);
+        $command = CompanyInput::new($sanitizer, $updateCompany);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_VALID;
@@ -249,8 +250,8 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $faker = Factory::create();
         /** @var CompanyPutHandler $handler */
         $handler = $this->container->get(CompanyPutHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
         /** @var UserMapper $userMapper */
         $userMapper = $this->container->get(UserMapper::class);
         /** @var CompanyMapper $companyMapper */
@@ -277,7 +278,7 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
 
         $domainCompany = $companyMapper->domain($dbCompany);
         $domainData    = $domainCompany->toArray();
-        $command       = $factory->update($domainData);
+        $command       = CompanyInput::new($sanitizer, $domainData);
         $payload       = $handler->__invoke($command);
 
         $expected = Status::UPDATED;
@@ -361,8 +362,8 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $today = $now->format('Y-m-d');
         /** @var CompanyPutHandler $handler */
         $handler = $this->container->get(CompanyPutHandler::class);
-        /** @var CompanyCommandFactory $factory */
-        $factory = $this->container->get(CompanyCommandFactory::class);
+        /** @var CompanySanitizer $sanitizer */
+        $sanitizer = $this->container->get(CompanySanitizer::class);
         /** @var UserMapper $userMapper */
         $userMapper = $this->container->get(UserMapper::class);
         /** @var CompanyMapper $companyMapper */
@@ -394,7 +395,7 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
 
         $domainCompany = $companyMapper->domain($dbCompany);
         $domainData    = $domainCompany->toArray();
-        $command       = $factory->update($domainData);
+        $command       = CompanyInput::new($sanitizer, $domainData);
         $payload       = $handler->__invoke($command);
 
         $expected = Status::UPDATED;
