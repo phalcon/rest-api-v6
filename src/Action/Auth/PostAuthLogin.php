@@ -13,16 +13,39 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Action\Auth;
 
-use Phalcon\Api\Action\AbstractAction;
+use Phalcon\Api\Domain\Application\Auth\Handler\AuthLoginPostHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\DTO\AuthInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Sanitizer\AuthSanitizer;
+use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
+use Phalcon\Contracts\ADR\Responder\Responder;
+use Phalcon\Http\ResponseInterface;
 
 /**
  * POST /auth/login
  *
  * The name is what the convention router looks for; changing it changes
- * the URL. Behavior lives in AbstractAction - the container pins the
- * service this action delegates to.
+ * the URL. ApiFrontSecurityTest also names it as deliberately public, so a
+ * rename has to be made in both places.
  *
  */
-final class PostAuthLogin extends AbstractAction
+final class PostAuthLogin extends AbstractAuthAction
 {
+    public function __construct(
+        private readonly AuthLoginPostHandler $handler,
+        AuthSanitizer $sanitizer,
+        Responder $responder,
+        ResponseInterface $response,
+    ) {
+        parent::__construct($sanitizer, $responder, $response);
+    }
+
+    /**
+     * @param AuthInput $input
+     *
+     * @return PayloadContract
+     */
+    protected function handle(AuthInput $input): PayloadContract
+    {
+        return ($this->handler)($input);
+    }
 }

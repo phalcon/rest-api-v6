@@ -13,9 +13,8 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Validator;
 
-use Phalcon\Api\Domain\Application\Auth\Command\AuthLogoutPostCommand;
-use Phalcon\Api\Domain\Application\Auth\Command\AuthRefreshPostCommand;
 use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\DTO\AuthInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepositoryInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Validation\AbstractValidator;
@@ -53,7 +52,7 @@ final class AuthTokenValidator extends AbstractValidator
             return Result::error([HttpCodesEnum::AppTokenNotPresent->error()]);
         }
 
-        /** @var AuthLogoutPostCommand|AuthRefreshPostCommand $input */
+        /** @var AuthInput $input */
         /** @var string $token */
         $token       = $input->token;
         $tokenObject = $this->tokenManager->getObject($token);

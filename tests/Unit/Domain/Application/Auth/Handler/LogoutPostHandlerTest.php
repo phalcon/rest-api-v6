@@ -14,10 +14,11 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Application\Auth\Handler;
 
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\Auth\Command\AuthCommandFactory;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthLoginPostHandler;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthLogoutPostHandler;
 use Phalcon\Api\Domain\Infrastructure\Constants\Cache as CacheConstants;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\DTO\AuthInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Sanitizer\AuthSanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Domain\Infrastructure\Enums\Http\HttpCodesEnum;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
@@ -30,10 +31,10 @@ final class LogoutPostHandlerTest extends AbstractUnitTestCase
     {
         /** @var AuthLogoutPostHandler $handler */
         $handler = $this->container->get(AuthLogoutPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
-        $command = $factory->authenticate([]);
+        $command = AuthInput::new($sanitizer, []);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_AUTHENTICATED;
@@ -57,8 +58,8 @@ final class LogoutPostHandlerTest extends AbstractUnitTestCase
         $cache = $this->container->get(Cache::class);
         /** @var AuthLogoutPostHandler $handler */
         $handler = $this->container->get(AuthLogoutPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory   = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
         $migration = new UsersMigration($this->getConnection());
 
         /**
@@ -73,7 +74,7 @@ final class LogoutPostHandlerTest extends AbstractUnitTestCase
             'password' => $password,
         ];
 
-        $command = $factory->authenticate($input);
+        $command = AuthInput::new($sanitizer, $input);
         $payload = $loginHandler->__invoke($command);
 
         $expected = Status::SUCCESS;
@@ -110,7 +111,7 @@ final class LogoutPostHandlerTest extends AbstractUnitTestCase
         $input   = [
             'token' => $refreshToken,
         ];
-        $command = $factory->logout($input);
+        $command = AuthInput::new($sanitizer, $input);
         $payload = $handler->__invoke($command);
 
         $expected = Status::SUCCESS;

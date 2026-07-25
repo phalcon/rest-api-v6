@@ -16,7 +16,6 @@ namespace Phalcon\Api\Tests\Unit\Container;
 use Phalcon\ADR\Container\AdrProvider;
 use Phalcon\ADR\ErrorResponder;
 use Phalcon\Api\Container\ApiProvider;
-use Phalcon\Api\Domain\Application\Auth\Facade\AuthFacade;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthLoginPostHandler;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthLogoutPostHandler;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthRefreshPostHandler;
@@ -51,7 +50,7 @@ final class ApiProviderTest extends AbstractUnitTestCase
         $wanted = [
             CompanyGetHandler::class,
             UserGetHandler::class,
-            AuthFacade::class,
+            AuthLoginPostHandler::class,
             Connection::class,
             Cache::class,
         ];

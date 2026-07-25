@@ -16,8 +16,10 @@ namespace Phalcon\Api\Tests\Unit\Domain\Application\User\Handler;
 use DateTimeImmutable;
 use PDOException;
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\Auth\Service\AuthLoginPostService;
+use Phalcon\Api\Domain\Application\Auth\Handler\AuthLoginPostHandler;
 use Phalcon\Api\Domain\Application\User\Handler\UserPostHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\DTO\AuthInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Sanitizer\AuthSanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepository;
@@ -46,10 +48,12 @@ final class UserHandlerPostTest extends AbstractUnitTestCase
     {
         /** @var UserPostHandler $createHandler */
         $createHandler = $this->container->get(UserPostHandler::class);
-        /** @var AuthLoginPostService $loginService */
-        $loginService = $this->container->get(AuthLoginPostService::class);
+        /** @var AuthLoginPostHandler $loginHandler */
+        $loginHandler = $this->container->get(AuthLoginPostHandler::class);
         /** @var UserSanitizer $userSanitizer */
         $userSanitizer = $this->container->get(UserSanitizer::class);
+        /** @var AuthSanitizer $authSanitizer */
+        $authSanitizer = $this->container->get(AuthSanitizer::class);
         /** @var UserMapper $userMapper */
         $userMapper = $this->container->get(UserMapper::class);
         /** @var Registry $registry */
@@ -99,11 +103,14 @@ final class UserHandlerPostTest extends AbstractUnitTestCase
         $actual   = $created->getStatus();
         $this->assertSame($expected, $actual);
 
-        $payload = $loginService->__invoke(
-            [
-                'email'    => $email,
-                'password' => $password,
-            ]
+        $payload = $loginHandler(
+            AuthInput::new(
+                $authSanitizer,
+                [
+                    'email'    => $email,
+                    'password' => $password,
+                ]
+            )
         );
 
         $expected = Status::SUCCESS;

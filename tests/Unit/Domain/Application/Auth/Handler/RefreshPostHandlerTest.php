@@ -14,9 +14,10 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Application\Auth\Handler;
 
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\Auth\Command\AuthCommandFactory;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthLoginPostHandler;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthRefreshPostHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\DTO\AuthInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Sanitizer\AuthSanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Domain\Infrastructure\Encryption\JWTToken;
 use Phalcon\Api\Domain\Infrastructure\Enums\Http\HttpCodesEnum;
@@ -31,10 +32,10 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
     {
         /** @var AuthRefreshPostHandler $handler */
         $handler = $this->container->get(AuthRefreshPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
-        $command = $factory->refresh([]);
+        $command = AuthInput::new($sanitizer, []);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_AUTHENTICATED;
@@ -110,10 +111,10 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
 
         /** @var AuthRefreshPostHandler $handler */
         $handler = $this->container->get(AuthRefreshPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
-        $command = $factory->refresh(['token' => '1234']);
+        $command = AuthInput::new($sanitizer, ['token' => '1234']);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_AUTHENTICATED;
@@ -175,10 +176,10 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
 
         /** @var AuthRefreshPostHandler $handler */
         $handler = $this->container->get(AuthRefreshPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
-        $command = $factory->refresh(['token' => '1234']);
+        $command = AuthInput::new($sanitizer, ['token' => '1234']);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_AUTHENTICATED;
@@ -198,8 +199,8 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
         $loginHandler = $this->container->get(AuthLoginPostHandler::class);
         /** @var AuthRefreshPostHandler $handler */
         $handler = $this->container->get(AuthRefreshPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
         $migration = new UsersMigration($this->getConnection());
 
@@ -215,7 +216,7 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
             'password' => $password,
         ];
 
-        $command = $factory->authenticate($payload);
+        $command = AuthInput::new($sanitizer, $payload);
         $payload = $loginHandler->__invoke($command);
 
         $expected = Status::SUCCESS;
@@ -225,7 +226,7 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
         $result = $payload->getResult();
         $jwt    = $result['jwt'];
 
-        $command = $factory->refresh(['token' => $jwt['refreshToken']]);
+        $command = AuthInput::new($sanitizer, ['token' => $jwt['refreshToken']]);
         $payload = $handler->__invoke($command);
 
         $expected = Status::SUCCESS;
@@ -294,10 +295,10 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
 
         /** @var AuthRefreshPostHandler $handler */
         $handler = $this->container->get(AuthRefreshPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
-        $command = $factory->refresh(['token' => '1234']);
+        $command = AuthInput::new($sanitizer, ['token' => '1234']);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_AUTHENTICATED;

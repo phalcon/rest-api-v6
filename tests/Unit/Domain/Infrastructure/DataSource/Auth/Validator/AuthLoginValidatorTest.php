@@ -14,7 +14,8 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Infrastructure\DataSource\Auth\Validator;
 
 use Faker\Factory as FakerFactory;
-use Phalcon\Api\Domain\Application\Auth\Command\AuthCommandFactory;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\DTO\AuthInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Sanitizer\AuthSanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Validator\AuthLoginValidator;
 use Phalcon\Api\Domain\Infrastructure\Enums\Http\HttpCodesEnum;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
@@ -25,11 +26,11 @@ final class AuthLoginValidatorTest extends AbstractUnitTestCase
     {
         /** @var AuthLoginValidator $validator */
         $validator = $this->container->get(AuthLoginValidator::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
         $input       = [];
-        $authCommand = $factory->authenticate($input);
+        $authCommand = AuthInput::new($sanitizer, $input);
 
         $result = $validator->validate($authCommand);
         $actual = $result->getErrors();
@@ -45,15 +46,15 @@ final class AuthLoginValidatorTest extends AbstractUnitTestCase
     {
         /** @var AuthLoginValidator $validator */
         $validator = $this->container->get(AuthLoginValidator::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
         $faker   = FakerFactory::create();
 
         $input       = [
             'email'    => $faker->safeEmail(),
             'password' => $faker->password(),
         ];
-        $authCommand = $factory->authenticate($input);
+        $authCommand = AuthInput::new($sanitizer, $input);
 
         $result = $validator->validate($authCommand);
         $actual = $result->getErrors();

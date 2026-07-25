@@ -15,7 +15,7 @@ namespace Phalcon\Api\Domain\Application\Auth\Handler;
 
 use Phalcon\ADR\Payload\Payload;
 use Phalcon\Api\Domain\ADR\InputTypes;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\DTO\AuthInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\User;
 use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
 
@@ -27,16 +27,16 @@ final class AuthRefreshPostHandler extends AbstractAuthLogoutRefreshHandler
     /**
      * Refresh: validate refresh token, issue new tokens via TokenManager.
      *
-     * @param CommandInterface $command
+     * @param AuthInput $input
      *
      * @return PayloadContract
      */
-    public function __invoke(CommandInterface $command): PayloadContract
+    public function __invoke(AuthInput $input): PayloadContract
     {
         /**
          * Validate
          */
-        $validation = $this->validator->validate($command);
+        $validation = $this->validator->validate($input);
         if (!$validation->isValid()) {
             return Payload::unauthenticated($validation->getErrors());
         }

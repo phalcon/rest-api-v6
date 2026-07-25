@@ -15,8 +15,9 @@ namespace Phalcon\Api\Tests\Unit\Domain\Application\Auth\Handler;
 
 use Faker\Factory;
 use Phalcon\ADR\Payload\Status;
-use Phalcon\Api\Domain\Application\Auth\Command\AuthCommandFactory;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthLoginPostHandler;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\DTO\AuthInput;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Sanitizer\AuthSanitizer;
 use Phalcon\Api\Domain\Infrastructure\Enums\Http\HttpCodesEnum;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\UsersMigration;
@@ -27,10 +28,10 @@ final class LoginPostHandlerTest extends AbstractUnitTestCase
     {
         /** @var AuthLoginPostHandler $handler */
         $handler = $this->container->get(AuthLoginPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
-        $command = $factory->authenticate([]);
+        $command = AuthInput::new($sanitizer, []);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_AUTHENTICATED;
@@ -48,8 +49,8 @@ final class LoginPostHandlerTest extends AbstractUnitTestCase
     {
         /** @var AuthLoginPostHandler $handler */
         $handler = $this->container->get(AuthLoginPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
         $migration = new UsersMigration($this->getConnection());
 
@@ -65,7 +66,7 @@ final class LoginPostHandlerTest extends AbstractUnitTestCase
             'password' => $password,
         ];
 
-        $command = $factory->authenticate($payload);
+        $command = AuthInput::new($sanitizer, $payload);
         $payload = $handler->__invoke($command);
 
         $expected = Status::SUCCESS;
@@ -115,8 +116,8 @@ final class LoginPostHandlerTest extends AbstractUnitTestCase
     {
         /** @var AuthLoginPostHandler $handler */
         $handler = $this->container->get(AuthLoginPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
         $faker   = Factory::create();
 
         /**
@@ -126,7 +127,7 @@ final class LoginPostHandlerTest extends AbstractUnitTestCase
             'email'    => $faker->email(),
             'password' => $faker->password(),
         ];
-        $command = $factory->authenticate($payload);
+        $command = AuthInput::new($sanitizer, $payload);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_AUTHENTICATED;
@@ -144,8 +145,8 @@ final class LoginPostHandlerTest extends AbstractUnitTestCase
     {
         /** @var AuthLoginPostHandler $handler */
         $handler = $this->container->get(AuthLoginPostHandler::class);
-        /** @var AuthCommandFactory $factory */
-        $factory   = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
         $migration = new UsersMigration($this->getConnection());
 
         $password = 'password';
@@ -160,7 +161,7 @@ final class LoginPostHandlerTest extends AbstractUnitTestCase
             'password' => $password . '2',
         ];
 
-        $command = $factory->authenticate($payload);
+        $command = AuthInput::new($sanitizer, $payload);
         $payload = $handler->__invoke($command);
 
         $expected = Status::NOT_AUTHENTICATED;

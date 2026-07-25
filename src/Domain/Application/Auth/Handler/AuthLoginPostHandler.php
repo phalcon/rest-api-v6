@@ -15,9 +15,7 @@ namespace Phalcon\Api\Domain\Application\Auth\Handler;
 
 use Phalcon\ADR\Payload\Payload;
 use Phalcon\Api\Domain\ADR\InputTypes;
-use Phalcon\Api\Domain\Application\Auth\Command\AuthLoginPostCommand;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\HandlerInterface;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\DTO\AuthInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Transformer\AuthTransformer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepositoryInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Validation\ValidatorInterface;
@@ -29,7 +27,7 @@ use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
 /**
  * @phpstan-import-type TAuthLoginInput from InputTypes
  */
-final readonly class AuthLoginPostHandler implements HandlerInterface
+final readonly class AuthLoginPostHandler
 {
     /**
      * @param UserRepositoryInterface $repository
@@ -50,17 +48,16 @@ final readonly class AuthLoginPostHandler implements HandlerInterface
     /**
      * Authenticates users (login)
      *
-     * @param CommandInterface $command
+     * @param AuthInput $input
      *
      * @return PayloadContract
      */
-    public function __invoke(CommandInterface $command): PayloadContract
+    public function __invoke(AuthInput $input): PayloadContract
     {
         /**
          * Validate
          */
-        /** @var AuthLoginPostCommand $command */
-        $validation = $this->validator->validate($command);
+        $validation = $this->validator->validate($input);
         if (!$validation->isValid()) {
             return Payload::unauthenticated($validation->getErrors());
         }
@@ -69,7 +66,7 @@ final readonly class AuthLoginPostHandler implements HandlerInterface
          * Find the user by email
          */
         /** @var string $email */
-        $email      = $command->email;
+        $email      = $input->email;
         $domainUser = $this->repository->findByEmail($email);
         if (null === $domainUser) {
             return Payload::unauthenticated([HttpCodesEnum::AppIncorrectCredentials->error()]);
@@ -79,7 +76,7 @@ final readonly class AuthLoginPostHandler implements HandlerInterface
          * Verify the password
          */
         /** @var string $suppliedPassword */
-        $suppliedPassword = $command->password;
+        $suppliedPassword = $input->password;
         /** @var string $dbPassword */
         $dbPassword = $domainUser->password;
         if (true !== $this->security->verify($suppliedPassword, $dbPassword)) {

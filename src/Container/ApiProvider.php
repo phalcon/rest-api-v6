@@ -15,17 +15,9 @@ namespace Phalcon\Api\Container;
 
 use Phalcon\ADR\Container\AdrProvider;
 use Phalcon\ADR\ErrorResponder;
-use Phalcon\Api\Action\Auth\PostAuthLogin;
-use Phalcon\Api\Action\Auth\PostAuthLogout;
-use Phalcon\Api\Action\Auth\PostAuthRefresh;
-use Phalcon\Api\Domain\Application\Auth\Command\AuthCommandFactory;
-use Phalcon\Api\Domain\Application\Auth\Command\AuthCommandFactoryInterface;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthLoginPostHandler;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthLogoutPostHandler;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthRefreshPostHandler;
-use Phalcon\Api\Domain\Application\Auth\Service\AuthLoginPostService;
-use Phalcon\Api\Domain\Application\Auth\Service\AuthLogoutPostService;
-use Phalcon\Api\Domain\Application\Auth\Service\AuthRefreshPostService;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPostHandler;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPutHandler;
 use Phalcon\Api\Domain\Application\User\Handler\UserPostHandler;
@@ -35,21 +27,18 @@ use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandBusInterface;
 use Phalcon\Api\Domain\Infrastructure\CommandBus\ContainerHandlerLocator;
 use Phalcon\Api\Domain\Infrastructure\CommandBus\HandlerLocatorInterface;
 use Phalcon\Api\Domain\Infrastructure\Constants\Cache as CacheConstants;
-use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Sanitizer\AuthSanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Validator\AuthLoginValidator;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Validator\AuthTokenValidator;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper\CompanyMapper;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper\CompanyMapperInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Repository\CompanyRepository;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Repository\CompanyRepositoryInterface;
-use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Sanitizer\CompanySanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Validator\CompanyValidator;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Validator\CompanyValidatorUpdate;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapperInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepository;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepositoryInterface;
-use Phalcon\Api\Domain\Infrastructure\DataSource\User\Sanitizer\UserSanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Validator\UserValidator;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Validator\UserValidatorUpdate;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Validation\AbsInt;
@@ -110,35 +99,8 @@ class ApiProvider extends AdrProvider
         $this->registerLogger($container);
         $this->registerEvents($container);
         $this->registerBindings($container);
-        $this->registerCommandFactories($container);
         $this->registerHandlers($container);
         $this->registerResponders($container);
-        $this->registerActions($container);
-    }
-
-    /**
-     * Each action delegates to one domain service. DomainInterface is
-     * implemented once, by an abstract, so autowiring cannot choose - every
-     * action names its own service.
-     *
-     * @param Collection $container
-     *
-     * @return void
-     */
-    protected function registerActions(Collection $container): void
-    {
-        $pins = [
-            PostAuthLogin::class   => AuthLoginPostService::class,
-            PostAuthLogout::class  => AuthLogoutPostService::class,
-            PostAuthRefresh::class => AuthRefreshPostService::class,
-        ];
-
-        foreach ($pins as $actionClass => $serviceClass) {
-            $container
-                ->set($actionClass, $actionClass)
-                ->setArgument('service', new LazyGet($serviceClass))
-            ;
-        }
     }
 
     /**
@@ -248,43 +210,6 @@ class ApiProvider extends AdrProvider
                 return new Cache($adapterFactory->newInstance($adapter, $options));
             }
         );
-    }
-
-    /**
-     * SanitizerInterface is implemented once, by AbstractSanitizer, which
-     * every concrete sanitizer extends. Autowiring therefore finds only an
-     * abstract it cannot instantiate, so each command factory names the
-     * sanitizer it wants.
-     *
-     * A plain class-string will not work: resolveArgs() resolves only
-     * Resolvable arguments and passes anything else through as a literal.
-     * LazyGet resolves through the container at build time.
-     *
-     * @param Collection $container
-     *
-     * @return void
-     */
-    protected function registerCommandFactories(Collection $container): void
-    {
-        $pins = [
-            [AuthCommandFactoryInterface::class, AuthCommandFactory::class, AuthSanitizer::class],
-        ];
-
-        /**
-         * bind() is set() keyed by the interface name, so a definition
-         * registered against the concrete is never consulted when something
-         * asks for the interface. Both keys carry the pin.
-         */
-        foreach ($pins as [$interface, $concrete, $sanitizer]) {
-            $container
-                ->bind($interface, $concrete)
-                ->setArgument('sanitizer', new LazyGet($sanitizer))
-            ;
-            $container
-                ->set($concrete, $concrete)
-                ->setArgument('sanitizer', new LazyGet($sanitizer))
-            ;
-        }
     }
 
     /**

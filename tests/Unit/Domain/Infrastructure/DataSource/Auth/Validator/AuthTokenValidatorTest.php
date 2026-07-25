@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Infrastructure\DataSource\Auth\Validator;
 
 use Exception;
-use Phalcon\Api\Domain\Application\Auth\Command\AuthCommandFactory;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\DTO\AuthInput;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Sanitizer\AuthSanitizer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Validator\AuthTokenValidator;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepository;
@@ -33,11 +33,11 @@ final class AuthTokenValidatorTest extends AbstractUnitTestCase
     {
         /** @var AuthTokenValidator $validator */
         $validator = $this->container->get(AuthTokenValidator::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
         $input       = [];
-        $authCommand = $factory->logout($input);
+        $authCommand = AuthInput::new($sanitizer, $input);
 
         $result = $validator->validate($authCommand);
         $actual = $result->getErrors();
@@ -61,8 +61,8 @@ final class AuthTokenValidatorTest extends AbstractUnitTestCase
         $repository = $this->container->get(UserRepository::class);
         /** @var Validation $validator */
         $validation = $this->container->get(Validation::class);
-        /** @var AuthCommandFactory $factory */
-        $factory = $this->container->get(AuthCommandFactory::class);
+        /** @var AuthSanitizer $sanitizer */
+        $sanitizer = $this->container->get(AuthSanitizer::class);
 
         $mockJWTToken = $this
             ->getMockBuilder(JWTToken::class)
@@ -88,7 +88,7 @@ final class AuthTokenValidatorTest extends AbstractUnitTestCase
         $input       = [
             'token' => $token,
         ];
-        $authCommand = $factory->logout($input);
+        $authCommand = AuthInput::new($sanitizer, $input);
 
         $validator = new AuthTokenValidator($tokenManager, $repository, $validation);
         $result    = $validator->validate($authCommand);

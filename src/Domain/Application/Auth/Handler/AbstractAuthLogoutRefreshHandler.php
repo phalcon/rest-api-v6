@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Application\Auth\Handler;
 
 use Phalcon\Api\Domain\ADR\InputTypes;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\HandlerInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Transformer\AuthTransformer;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Validation\ValidatorInterface;
 use Phalcon\Api\Domain\Infrastructure\Encryption\TokenManagerInterface;
@@ -22,7 +21,7 @@ use Phalcon\Api\Domain\Infrastructure\Encryption\TokenManagerInterface;
 /**
  * @phpstan-import-type TAuthLogoutInput from InputTypes
  */
-abstract class AbstractAuthLogoutRefreshHandler implements HandlerInterface
+abstract class AbstractAuthLogoutRefreshHandler
 {
     /**
      * @param TokenManagerInterface $tokenManager
