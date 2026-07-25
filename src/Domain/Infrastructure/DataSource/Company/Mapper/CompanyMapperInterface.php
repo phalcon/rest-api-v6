@@ -17,6 +17,7 @@ use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\CompanyTypes;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\Company;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyCollection;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 
 /**
  * Contract for mapping between domain DTO/objects and persistence arrays.
@@ -28,13 +29,13 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyCollection;
 interface CompanyMapperInterface
 {
     /**
-     * Map Domain User -> DB row (usr_*)
+     * Map an input object -> DB row (com_*)
      *
-     * @param CommandInterface $company
+     * @param CommandInterface|ValueObjectInterface $company
      *
      * @return TCompanyDomainToDbRecord
      */
-    public function db(CommandInterface $company): array;
+    public function db(CommandInterface|ValueObjectInterface $company): array;
 
     /**
      * Map DB row (usr_*) -> Domain User

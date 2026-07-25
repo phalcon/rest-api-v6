@@ -14,18 +14,22 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\Validation;
 
 use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 
 /**
- * Validator contract. Accepts a Command and returns a Result.
+ * Validator contract.
+ *
+ * The union is temporary. Commands are being deleted in favour of the
+ * sanitized input DTOs, which implement ValueObjectInterface; both shapes are
+ * accepted while the verticals migrate one at a time, and the CommandInterface
+ * half is removed once the last one has moved.
  */
 interface ValidatorInterface
 {
     /**
-     * Validate a Command object
-     *
-     * @param CommandInterface $command
+     * @param CommandInterface|ValueObjectInterface $input
      *
      * @return Result
      */
-    public function validate(CommandInterface $command): Result;
+    public function validate(CommandInterface|ValueObjectInterface $input): Result;
 }

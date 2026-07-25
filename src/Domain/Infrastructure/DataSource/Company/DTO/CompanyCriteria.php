@@ -16,6 +16,7 @@ namespace Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO;
 use Phalcon\Api\Domain\Application\Company\Command\CompanyGetManyCommand;
 use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\CompanyTypes;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 
 /**
  * Value object for database criteria
@@ -66,31 +67,31 @@ final readonly class CompanyCriteria
     }
 
     /**
-     * @param CommandInterface $command
+     * @param CommandInterface|ValueObjectInterface $input
      *
      * @return self
      */
-    public static function fromDto(CommandInterface $command): self
+    public static function fromDto(CommandInterface|ValueObjectInterface $input): self
     {
-        /** @var CompanyGetManyCommand $command */
+        /** @var CompanyGetManyCommand $input */
         return new self(
-            $command->id,
-            $command->name,
-            $command->phone,
-            $command->email,
-            $command->website,
-            $command->addressLine1,
-            $command->addressLine2,
-            $command->city,
-            $command->stateProvince,
-            $command->zipCode,
-            $command->country,
-            $command->createdDate,
-            $command->createdUserId,
-            $command->updatedDate,
-            $command->updatedUserId,
-            self::checkLimit($command->page, 1),
-            self::checkLimit($command->perPage, 10)
+            $input->id,
+            $input->name,
+            $input->phone,
+            $input->email,
+            $input->website,
+            $input->addressLine1,
+            $input->addressLine2,
+            $input->city,
+            $input->stateProvince,
+            $input->zipCode,
+            $input->country,
+            $input->createdDate,
+            $input->createdUserId,
+            $input->updatedDate,
+            $input->updatedUserId,
+            self::checkLimit($input->page, 1),
+            self::checkLimit($input->perPage, 10)
         );
     }
 

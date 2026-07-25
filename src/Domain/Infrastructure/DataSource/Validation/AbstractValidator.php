@@ -15,6 +15,7 @@ namespace Phalcon\Api\Domain\Infrastructure\DataSource\Validation;
 
 use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValidatorEnumInterface;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\ValidationInterface;
 use Phalcon\Filter\Validation\ValidatorInterface as PhalconValidator;
@@ -29,16 +30,15 @@ abstract class AbstractValidator implements ValidatorInterface
     }
 
     /**
-     * Validate a Command and return an array of errors.
-     * Empty array means valid.
+     * Validate an input object and return a Result.
      *
-     * @param CommandInterface $command
+     * @param CommandInterface|ValueObjectInterface $input
      *
      * @return Result
      */
-    public function validate(CommandInterface $command): Result
+    public function validate(CommandInterface|ValueObjectInterface $input): Result
     {
-        $errors = $this->runValidations($command);
+        $errors = $this->runValidations($input);
         if (true !== empty($errors)) {
             return Result::error($errors);
         }
@@ -47,11 +47,11 @@ abstract class AbstractValidator implements ValidatorInterface
     }
 
     /**
-     * @param CommandInterface $command
+     * @param CommandInterface|ValueObjectInterface $input
      *
      * @return list<array<int, string>>
      */
-    protected function runValidations(CommandInterface $command): array
+    protected function runValidations(CommandInterface|ValueObjectInterface $input): array
     {
         $enum = $this->fields;
         /** @var ValidatorEnumInterface[] $elements */
@@ -85,7 +85,7 @@ abstract class AbstractValidator implements ValidatorInterface
             }
         }
 
-        $this->validation->validate($command);
+        $this->validation->validate($input);
         $messages = $this->validation->getMessages();
 
         $results = [];

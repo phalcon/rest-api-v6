@@ -16,6 +16,7 @@ namespace Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Validator;
 use Phalcon\Api\Domain\Application\Auth\Command\AuthLogoutPostCommand;
 use Phalcon\Api\Domain\Application\Auth\Command\AuthRefreshPostCommand;
 use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepositoryInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Validation\AbstractValidator;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Validation\Result;
@@ -41,20 +42,20 @@ final class AuthTokenValidator extends AbstractValidator
      * Validate a AuthInput and return an array of errors.
      * Empty array means valid.
      *
-     * @param CommandInterface $command
+     * @param CommandInterface|ValueObjectInterface $input
      *
      * @return Result
      */
-    public function validate(CommandInterface $command): Result
+    public function validate(CommandInterface|ValueObjectInterface $input): Result
     {
-        $errors = $this->runValidations($command);
+        $errors = $this->runValidations($input);
         if (true !== empty($errors)) {
             return Result::error([HttpCodesEnum::AppTokenNotPresent->error()]);
         }
 
-        /** @var AuthLogoutPostCommand|AuthRefreshPostCommand $command */
+        /** @var AuthLogoutPostCommand|AuthRefreshPostCommand $input */
         /** @var string $token */
-        $token       = $command->token;
+        $token       = $input->token;
         $tokenObject = $this->tokenManager->getObject($token);
         if (null === $tokenObject) {
             return Result::error([HttpCodesEnum::AppTokenNotValid->error()]);

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper;
 
 use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
+use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\User;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 
@@ -27,11 +28,13 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 interface UserMapperInterface
 {
     /**
-     * Map Domain User -> DB row (usr_*)
+     * Map an input object -> DB row (usr_*)
+     *
+     * @param CommandInterface|ValueObjectInterface $user
      *
      * @return TUserDomainToDbRecord
      */
-    public function db(CommandInterface $user): array;
+    public function db(CommandInterface|ValueObjectInterface $user): array;
 
     /**
      * Map DB row (usr_*) -> Domain User
