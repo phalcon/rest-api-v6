@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper;
 
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\User;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\DTO\UserInput;
@@ -29,11 +28,11 @@ final class UserMapper implements UserMapperInterface
     /**
      * Map an input object -> DB row (usr_*)
      *
-     * @param CommandInterface|ValueObjectInterface $user
+     * @param ValueObjectInterface $user
      *
      * @return TUserDomainToDbRecord
      */
-    public function db(CommandInterface|ValueObjectInterface $user): array
+    public function db(ValueObjectInterface $user): array
     {
         /** @var UserInput $user */
         return [

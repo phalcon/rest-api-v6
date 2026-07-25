@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\Validation;
 
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValidatorEnumInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 use Phalcon\Filter\Validation;
@@ -32,11 +31,11 @@ abstract class AbstractValidator implements ValidatorInterface
     /**
      * Validate an input object and return a Result.
      *
-     * @param CommandInterface|ValueObjectInterface $input
+     * @param ValueObjectInterface $input
      *
      * @return Result
      */
-    public function validate(CommandInterface|ValueObjectInterface $input): Result
+    public function validate(ValueObjectInterface $input): Result
     {
         $errors = $this->runValidations($input);
         if (true !== empty($errors)) {
@@ -47,11 +46,11 @@ abstract class AbstractValidator implements ValidatorInterface
     }
 
     /**
-     * @param CommandInterface|ValueObjectInterface $input
+     * @param ValueObjectInterface $input
      *
      * @return list<array<int, string>>
      */
-    protected function runValidations(CommandInterface|ValueObjectInterface $input): array
+    protected function runValidations(ValueObjectInterface $input): array
     {
         $enum = $this->fields;
         /** @var ValidatorEnumInterface[] $elements */

@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO;
 
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\CompanyTypes;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 
@@ -66,11 +65,11 @@ final readonly class CompanyCriteria
     }
 
     /**
-     * @param CommandInterface|ValueObjectInterface $input
+     * @param ValueObjectInterface $input
      *
      * @return self
      */
-    public static function fromDto(CommandInterface|ValueObjectInterface $input): self
+    public static function fromDto(ValueObjectInterface $input): self
     {
         /** @var CompanyInput $input */
         return new self(

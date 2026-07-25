@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Validator;
 
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Interface\ValueObjectInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Validation\AbstractValidator;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Validation\Result;
@@ -27,11 +26,11 @@ final class AuthLoginValidator extends AbstractValidator
      * Validate a AuthInput and return an array of errors.
      * Empty array means valid.
      *
-     * @param CommandInterface|ValueObjectInterface $input
+     * @param ValueObjectInterface $input
      *
      * @return Result
      */
-    public function validate(CommandInterface|ValueObjectInterface $input): Result
+    public function validate(ValueObjectInterface $input): Result
     {
         $errors = $this->runValidations($input);
         if (true !== empty($errors)) {

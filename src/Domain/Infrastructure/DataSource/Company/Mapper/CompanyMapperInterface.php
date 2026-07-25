@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper;
 
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandInterface;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\CompanyTypes;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\Company;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyCollection;
@@ -31,11 +30,11 @@ interface CompanyMapperInterface
     /**
      * Map an input object -> DB row (com_*)
      *
-     * @param CommandInterface|ValueObjectInterface $company
+     * @param ValueObjectInterface $company
      *
      * @return TCompanyDomainToDbRecord
      */
-    public function db(CommandInterface|ValueObjectInterface $company): array;
+    public function db(ValueObjectInterface $company): array;
 
     /**
      * Map DB row (usr_*) -> Domain User

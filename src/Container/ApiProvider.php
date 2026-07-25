@@ -22,10 +22,6 @@ use Phalcon\Api\Domain\Application\Company\Handler\CompanyPostHandler;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPutHandler;
 use Phalcon\Api\Domain\Application\User\Handler\UserPostHandler;
 use Phalcon\Api\Domain\Application\User\Handler\UserPutHandler;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandBus;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\CommandBusInterface;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\ContainerHandlerLocator;
-use Phalcon\Api\Domain\Infrastructure\CommandBus\HandlerLocatorInterface;
 use Phalcon\Api\Domain\Infrastructure\Constants\Cache as CacheConstants;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Validator\AuthLoginValidator;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Auth\Validator\AuthTokenValidator;
@@ -114,19 +110,6 @@ class ApiProvider extends AdrProvider
      */
     protected function registerBindings(Collection $container): void
     {
-        /**
-         * The command bus locates handlers through the container itself, so
-         * it cannot be autowired - the container has to hand itself over.
-         */
-        $container->bind(CommandBusInterface::class, CommandBus::class);
-        $container->set(
-            ContainerHandlerLocator::class,
-            function (Collection $ioc) {
-                return new ContainerHandlerLocator($ioc);
-            }
-        );
-        $container->setAlias(ContainerHandlerLocator::class, HandlerLocatorInterface::class);
-
         /**
          * TRANSIENT, and it matters. Phalcon\Filter\Validation accumulates
          * rules and messages across validate() calls, so a single shared
