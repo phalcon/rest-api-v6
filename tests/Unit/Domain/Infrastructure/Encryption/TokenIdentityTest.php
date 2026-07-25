@@ -18,6 +18,8 @@ use Phalcon\Api\Container\ApiProvider;
 use Phalcon\Api\Domain\Infrastructure\Encryption\TokenIdentity;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Container\Container;
+use Phalcon\Encryption\Security\JWT\Builder;
+use Phalcon\Encryption\Security\JWT\Signer\Hmac;
 
 use function getenv;
 use function putenv;
@@ -84,7 +86,7 @@ final class TokenIdentityTest extends AbstractUnitTestCase
         $this->assertMatchesRegularExpression('#^[0-9a-f]{32}$#', $first);
     }
 
-    public function testTokenPasswordIsUniqueAndLongEnoughToSignWith(): void
+    public function testTokenPasswordCanActuallySignAndIsUniquePerCall(): void
     {
         $identity = new TokenIdentity('https://example.com');
 
@@ -92,7 +94,25 @@ final class TokenIdentityTest extends AbstractUnitTestCase
         $second = $identity->tokenPassword();
 
         $this->assertNotSame($first, $second);
-        $this->assertMatchesRegularExpression('#^[0-9a-f]{64}$#', $first);
+
+        /**
+         * The contract is whether the value can sign, not which characters it
+         * contains. This test used to assert a regex and never sign anything,
+         * and a value that satisfied that regex - 64 characters of plain hex -
+         * could not sign at all: Builder::setPassphrase() throws
+         * WeakPassphrase unless the passphrase carries an uppercase letter, a
+         * lowercase letter, a digit and a non-word character. Signing is the
+         * real requirement, so the test performs it.
+         */
+        $builder = new Builder(new Hmac('sha512'));
+
+        $builder->setPassphrase($first);
+
+        $expected = $first;
+        $actual   = $builder->getPassphrase();
+        $this->assertSame($expected, $actual);
+
+        $this->assertMatchesRegularExpression('#^Aa1![0-9a-f]{64}$#', $first);
     }
 
     private function newContainer(): Container

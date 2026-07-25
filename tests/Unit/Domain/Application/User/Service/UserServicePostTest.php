@@ -70,7 +70,7 @@ final class UserServicePostTest extends AbstractUnitTestCase
         $this->assertNotSame('attacker-secret', $dbUser[0]['usr_token_password']);
 
         $this->assertMatchesRegularExpression('#^[0-9a-f]{32}$#', $dbUser[0]['usr_token_id']);
-        $this->assertMatchesRegularExpression('#^[0-9a-f]{64}$#', $dbUser[0]['usr_token_password']);
+        $this->assertMatchesRegularExpression('#^Aa1![0-9a-f]{64}$#', $dbUser[0]['usr_token_password']);
         $this->assertNotEmpty($dbUser[0]['usr_issuer']);
     }
 
