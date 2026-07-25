@@ -20,6 +20,7 @@ use Phalcon\Api\Domain\Application\User\Command\UserCommandFactory;
 use Phalcon\Api\Domain\Application\User\Handler\UserPutHandler;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepository;
+use Phalcon\Api\Domain\Infrastructure\Encryption\Security;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\UsersMigration;
 use Phalcon\Support\Registry;
@@ -271,8 +272,9 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $userData           = $this->getNewUserData();
         $userData['usr_id'] = $userId;
         /**
-         * Don't hash the password - UserPutHandler must hash it, and the
-         * database assertion at the end of this test checks that it did
+         * Don't hash the password - UserPutHandler must hash and persist
+         * it, and the database assertion at the end of this test checks
+         * that it did
          */
         $userData['usr_password'] = $this->getStrongPassword();
 
@@ -365,9 +367,12 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $this->assertSame($expected, $actual);
 
         /**
-         * The response no longer carries the password; assert the hashing
-         * that processPassword() performed against the persisted row
-         * instead.
+         * The response no longer carries the password; assert against the
+         * persisted row instead. Verifying the plaintext against the stored
+         * hash pins the hashing; comparing against the pre-update hash pins
+         * that a write actually happened - the seeded row already holds an
+         * argon2i hash, so a starts-with check alone would pass even if the
+         * update silently never wrote a new password.
          */
         $storedUser = $this->getFromDatabase(
             'co_users',
@@ -376,10 +381,14 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
             ]
         );
 
-        $actual = str_starts_with($storedUser[0]['usr_password'], '$argon2i$');
-        $this->assertTrue($actual);
+        /** @var Security $security */
+        $security = $this->container->get(Security::class);
 
-        $expected = $userData['usr_password'];
+        $this->assertTrue(
+            $security->verify($userData['usr_password'], $storedUser[0]['usr_password'])
+        );
+
+        $expected = $dbUser['usr_password'];
         $actual   = $storedUser[0]['usr_password'];
         $this->assertNotSame($expected, $actual);
     }
@@ -404,8 +413,9 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $userData           = $this->getNewUserData();
         $userData['usr_id'] = $userId;
         /**
-         * Don't hash the password - UserPutHandler must hash it, and the
-         * database assertion at the end of this test checks that it did
+         * Don't hash the password - UserPutHandler must hash and persist
+         * it, and the database assertion at the end of this test checks
+         * that it did
          */
         $userData['usr_password'] = $this->getStrongPassword();
 
@@ -500,9 +510,12 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
         $this->assertSame($expected, $actual);
 
         /**
-         * The response no longer carries the password; assert the hashing
-         * that processPassword() performed against the persisted row
-         * instead.
+         * The response no longer carries the password; assert against the
+         * persisted row instead. Verifying the plaintext against the stored
+         * hash pins the hashing; comparing against the pre-update hash pins
+         * that a write actually happened - the seeded row already holds an
+         * argon2i hash, so a starts-with check alone would pass even if the
+         * update silently never wrote a new password.
          */
         $storedUser = $this->getFromDatabase(
             'co_users',
@@ -511,10 +524,14 @@ final class UserHandlerPutTest extends AbstractUnitTestCase
             ]
         );
 
-        $actual = str_starts_with($storedUser[0]['usr_password'], '$argon2i$');
-        $this->assertTrue($actual);
+        /** @var Security $security */
+        $security = $this->container->get(Security::class);
 
-        $expected = $userData['usr_password'];
+        $this->assertTrue(
+            $security->verify($userData['usr_password'], $storedUser[0]['usr_password'])
+        );
+
+        $expected = $dbUser['usr_password'];
         $actual   = $storedUser[0]['usr_password'];
         $this->assertNotSame($expected, $actual);
     }
