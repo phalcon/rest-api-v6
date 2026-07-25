@@ -53,6 +53,13 @@ final class ApiFront extends AbstractHttpFront
      * Company and User are secured wholesale. Auth cannot be - login must
      * stay open while logout and refresh require a token - so those two
      * name themselves.
+     *
+     * Nothing subtracts middleware, so this list is the whole security
+     * posture: an action under a namespace nobody named here is reachable
+     * without a token. ApiFrontSecurityTest enumerates the action classes and
+     * fails on any that is neither matched here nor named in its own list of
+     * deliberately public entries, so adding an action forces that decision
+     * instead of defaulting it to unauthenticated.
      */
     private const SECURED = [
         '\Company',
