@@ -14,17 +14,25 @@ declare(strict_types=1);
 namespace Phalcon\Api\Domain\Infrastructure\Encryption;
 
 use function password_hash;
+use function password_needs_rehash;
 use function password_verify;
 
-use const PASSWORD_ARGON2I;
+use const PASSWORD_ARGON2ID;
 
 /**
- * NOTE: if the algorithm changes (for `password_hash`) it will invalidate
- * all passwords in the database.
+ * Argon2id rather than Argon2i: Argon2i alone is the weaker choice against
+ * time-memory trade-off attacks, and Argon2id is the current recommendation.
+ *
+ * Changing the algorithm does NOT invalidate stored passwords. password_verify()
+ * reads the algorithm and parameters out of the hash string itself, so an
+ * Argon2i hash written before this change still verifies; only newly written
+ * hashes use Argon2id. needsRehash() reports which of the two a stored hash is,
+ * so a caller that has somewhere to persist the result can upgrade a password
+ * on the next successful login.
  */
 final class Security
 {
-    private const ALGO = PASSWORD_ARGON2I;
+    private const ALGO = PASSWORD_ARGON2ID;
 
     /**
      * Creates a password hash using password_hash
@@ -36,6 +44,23 @@ final class Security
     public function hash(string $password): string
     {
         return password_hash($password, self::ALGO);
+    }
+
+    /**
+     * Whether a stored hash was written with an older algorithm or weaker
+     * parameters than the ones in use now.
+     *
+     * The plaintext is only available during a successful verify(), so that is
+     * the one moment a stored hash can be upgraded. Nothing calls this yet -
+     * doing so means writing to the user repository from the login path.
+     *
+     * @param string $hash
+     *
+     * @return bool
+     */
+    public function needsRehash(string $hash): bool
+    {
+        return password_needs_rehash($hash, self::ALGO);
     }
 
     /**
