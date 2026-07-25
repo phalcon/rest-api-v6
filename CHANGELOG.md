@@ -16,6 +16,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `POST /user` and `PUT /user/{id}` no longer accept `issuer`, `tokenId` or
   `tokenPassword`. They are generated server-side when a user is created and
   cannot be changed through the API.
+- `/fpm-status` is no longer reachable from outside the container. It disclosed
+  script paths, request URIs, per-worker state and traffic volumes, and was
+  excluded from the access log, so scraping it left no trace. `/fpm-ping` stays
+  open. Operators read the status page from inside the container.
+- `POST /auth/login` now has its own rate limit of 10 requests per minute with a
+  burst of 5, separate from the general 10 r/s. The shared limit permitted about
+  36,000 credential attempts per hour per address, and each attempt costs an
+  Argon2 verification, which made it a denial-of-service surface as well.
+- Passwords are hashed with Argon2id rather than Argon2i. Existing hashes keep
+  working — `password_verify()` reads the algorithm from the hash — and
+  `Security::needsRehash()` reports which stored hashes are candidates for
+  upgrading.
 
 ### Added
 
@@ -23,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   32 random hex characters; `tokenPassword` is 256 bits of entropy in a form the
   JWT builder's passphrase rules accept.
 - Optional setting `TOKEN_ISSUER`, defaulting to `https://rest-api.phalcon.io`.
+- A test that fails when an action is reachable without a token. Guards attach
+  by class-name prefix and nothing subtracts them, so an action under an
+  unlisted namespace was silently unauthenticated. Adding one now forces a
+  decision instead of defaulting to open.
 
 ### Changed
 
