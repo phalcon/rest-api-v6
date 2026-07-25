@@ -111,6 +111,15 @@ final class UserPostHandler extends AbstractUserPutPostHandler
         $result['usr_updated_usr_id'] = $sessionUser->id;
 
         /**
+         * Token credentials are server-side facts. They are set once, here,
+         * and an update never touches them - UserMapper::db() does not emit
+         * these columns, so preUpdate() cannot overwrite them either.
+         */
+        $result['usr_issuer']         = $this->tokenIdentity->issuer();
+        $result['usr_token_id']       = $this->tokenIdentity->tokenId();
+        $result['usr_token_password'] = $this->tokenIdentity->tokenPassword();
+
+        /**
          * Set the created/updated dates if need be
          */
         if (true === empty($result['usr_created_date'])) {

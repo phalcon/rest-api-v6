@@ -22,6 +22,7 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepositoryI
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Validation\ValidatorInterface;
 use Phalcon\Api\Domain\Infrastructure\Encryption\Security;
+use Phalcon\Api\Domain\Infrastructure\Encryption\TokenIdentity;
 use Phalcon\Api\Domain\Infrastructure\Enums\Http\HttpCodesEnum;
 use Phalcon\Contracts\ADR\Payload\Payload as PayloadContract;
 use Phalcon\Events\ManagerInterface as EventsManagerInterface;
@@ -43,6 +44,7 @@ abstract class AbstractUserPutPostHandler implements HandlerInterface
      * @param Transformer<User>       $transformer
      * @param Registry                $registry
      * @param Security                $security
+     * @param TokenIdentity           $tokenIdentity
      */
     public function __construct(
         protected readonly ValidatorInterface $validator,
@@ -52,6 +54,7 @@ abstract class AbstractUserPutPostHandler implements HandlerInterface
         protected readonly Transformer $transformer,
         protected readonly Registry $registry,
         private readonly Security $security,
+        protected readonly TokenIdentity $tokenIdentity,
     ) {
     }
 

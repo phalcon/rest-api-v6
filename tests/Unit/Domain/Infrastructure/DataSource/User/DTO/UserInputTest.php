@@ -38,9 +38,6 @@ final class UserInputTest extends AbstractUnitTestCase
             'nameMiddle'    => $faker->word(),
             'nameLast'      => $faker->lastName(),
             'nameSuffix'    => $faker->randomElement([null, $faker->suffix()]),
-            'issuer'        => $faker->company(),
-            'tokenPassword' => $faker->password(),
-            'tokenId'       => $faker->uuid(),
             'preferences'   => json_encode(['k' => $faker->word()]),
             'createdDate'   => $faker->date(),
             'createdUserId' => (string)$faker->numberBetween(1, 1000), // string to ensure ABSINT cast
@@ -85,18 +82,6 @@ final class UserInputTest extends AbstractUnitTestCase
 
         $expected = $sanitized['nameSuffix'];
         $actual   = $userInput->nameSuffix;
-        $this->assertSame($expected, $actual);
-
-        $expected = $sanitized['issuer'];
-        $actual   = $userInput->issuer;
-        $this->assertSame($expected, $actual);
-
-        $expected = $sanitized['tokenPassword'];
-        $actual   = $userInput->tokenPassword;
-        $this->assertSame($expected, $actual);
-
-        $expected = $sanitized['tokenId'];
-        $actual   = $userInput->tokenId;
         $this->assertSame($expected, $actual);
 
         $expected = $sanitized['preferences'];

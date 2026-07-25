@@ -22,10 +22,7 @@ enum UserUpdateEnum implements ValidatorEnumInterface
 {
     case email;
     case id;
-    case issuer;
     case password;
-    case tokenId;
-    case tokenPassword;
 
     public function allowEmpty(): bool
     {

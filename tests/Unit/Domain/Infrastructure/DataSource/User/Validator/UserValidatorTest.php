@@ -36,10 +36,7 @@ final class UserValidatorTest extends AbstractUnitTestCase
         $expected = [
             ['Field email is required'],
             ['Field email must be an email address'],
-            ['Field issuer is required'],
             ['Field password is required'],
-            ['Field tokenId is required'],
-            ['Field tokenPassword is required'],
         ];
 
         $this->assertSame($expected, $actual);
@@ -54,11 +51,8 @@ final class UserValidatorTest extends AbstractUnitTestCase
         $faker     = FakerFactory::create();
 
         $input = [
-            'email'         => $faker->safeEmail(),
-            'password'      => $faker->password(),
-            'issuer'        => $faker->company(),
-            'tokenPassword' => $faker->password(),
-            'tokenId'       => $faker->uuid(),
+            'email'    => $faker->safeEmail(),
+            'password' => $faker->password(),
         ];
 
         $userInput = $factory->insert($input);

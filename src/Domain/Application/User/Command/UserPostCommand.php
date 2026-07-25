@@ -27,9 +27,6 @@ final readonly class UserPostCommand implements CommandInterface
      * @param string|null $nameMiddle
      * @param string|null $nameLast
      * @param string|null $nameSuffix
-     * @param string|null $issuer
-     * @param string|null $tokenPassword
-     * @param string|null $tokenId
      * @param string|null $preferences
      * @param string|null $createdDate
      * @param int|null    $createdUserId
@@ -46,9 +43,6 @@ final readonly class UserPostCommand implements CommandInterface
         public ?string $nameMiddle,
         public ?string $nameLast,
         public ?string $nameSuffix,
-        public ?string $issuer,
-        public ?string $tokenPassword,
-        public ?string $tokenId,
         public ?string $preferences,
         public ?string $createdDate,
         public ?int $createdUserId,

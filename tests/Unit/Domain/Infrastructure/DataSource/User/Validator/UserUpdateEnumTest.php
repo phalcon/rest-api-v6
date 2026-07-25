@@ -23,7 +23,7 @@ final class UserUpdateEnumTest extends AbstractUnitTestCase
 {
     public function testEnum(): void
     {
-        $expected = 6;
+        $expected = 3;
         $actual   = UserUpdateEnum::cases();
         $this->assertCount($expected, $actual);
 
@@ -54,30 +54,6 @@ final class UserUpdateEnumTest extends AbstractUnitTestCase
 
         $expected = true;
         $actual   = UserUpdateEnum::password->allowEmpty();
-        $this->assertSame($expected, $actual);
-
-        $expected = [];
-        $actual   = UserUpdateEnum::issuer->validators();
-        $this->assertSame($expected, $actual);
-
-        $expected = true;
-        $actual   = UserUpdateEnum::issuer->allowEmpty();
-        $this->assertSame($expected, $actual);
-
-        $expected = [];
-        $actual   = UserUpdateEnum::tokenPassword->validators();
-        $this->assertSame($expected, $actual);
-
-        $expected = true;
-        $actual   = UserUpdateEnum::tokenPassword->allowEmpty();
-        $this->assertSame($expected, $actual);
-
-        $expected = [];
-        $actual   = UserUpdateEnum::tokenId->validators();
-        $this->assertSame($expected, $actual);
-
-        $expected = true;
-        $actual   = UserUpdateEnum::tokenId->allowEmpty();
         $this->assertSame($expected, $actual);
     }
 }

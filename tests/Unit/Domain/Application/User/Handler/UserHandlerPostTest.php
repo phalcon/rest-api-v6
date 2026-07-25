@@ -169,10 +169,7 @@ final class UserHandlerPostTest extends AbstractUnitTestCase
         $expected = [
             ['Field email is required'],
             ['Field email must be an email address'],
-            ['Field issuer is required'],
             ['Field password is required'],
-            ['Field tokenId is required'],
-            ['Field tokenPassword is required'],
         ];
         $actual   = $errors;
         $this->assertSame($expected, $actual);
@@ -361,8 +358,9 @@ final class UserHandlerPostTest extends AbstractUnitTestCase
      * Builds the create-handler input from raw usr_* fixture data.
      *
      * toArray() is the response shape and deliberately omits authentication
-     * material; the create validator still requires it on input, so it is
-     * restored here from the raw fixture data.
+     * material; the create validator still requires the password on input, so
+     * it is restored here from the raw fixture data. The token credentials are
+     * not - they are generated server side and cannot be supplied.
      *
      * @param array<string, mixed> $userData
      *
@@ -374,10 +372,7 @@ final class UserHandlerPostTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
 
         return $userMapper->domain($userData)->toArray() + [
-            'password'      => $userData['usr_password'],
-            'issuer'        => $userData['usr_issuer'],
-            'tokenPassword' => $userData['usr_token_password'],
-            'tokenId'       => $userData['usr_token_id'],
+            'password' => $userData['usr_password'],
         ];
     }
 }

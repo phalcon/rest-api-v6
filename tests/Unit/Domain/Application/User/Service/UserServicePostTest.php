@@ -30,6 +30,50 @@ use function uniqid;
 
 final class UserServicePostTest extends AbstractUnitTestCase
 {
+    public function testIgnoresClientSuppliedTokenCredentials(): void
+    {
+        /** @var UserPostService $service */
+        $service = $this->container->get(UserPostService::class);
+
+        $userData = $this->getNewUserData();
+
+        $payload = $service->__invoke(
+            [
+                'status'        => 1,
+                'email'         => $userData['usr_email'],
+                'password'      => $this->getStrongPassword(),
+                'nameFirst'     => $userData['usr_name_first'],
+                'nameLast'      => $userData['usr_name_last'],
+                'issuer'        => 'https://attacker.example',
+                'tokenId'       => 'attacker-token-id',
+                'tokenPassword' => 'attacker-secret',
+            ]
+        );
+
+        $result = $payload->getResult();
+        $record = $result[array_key_first($result)];
+
+        $dbUser = $this->getFromDatabase(
+            'co_users',
+            [
+                'usr_id' => $record['id'],
+            ]
+        );
+
+        /**
+         * The three fields are server-side facts. A client that names them is
+         * ignored, and the row still gets usable credentials - the columns are
+         * NOT NULL and usr_token_id is uniquely indexed.
+         */
+        $this->assertNotSame('https://attacker.example', $dbUser[0]['usr_issuer']);
+        $this->assertNotSame('attacker-token-id', $dbUser[0]['usr_token_id']);
+        $this->assertNotSame('attacker-secret', $dbUser[0]['usr_token_password']);
+
+        $this->assertMatchesRegularExpression('#^[0-9a-f]{32}$#', $dbUser[0]['usr_token_id']);
+        $this->assertMatchesRegularExpression('#^[0-9a-f]{64}$#', $dbUser[0]['usr_token_password']);
+        $this->assertNotEmpty($dbUser[0]['usr_issuer']);
+    }
+
     public function testServiceFailureNoIdReturned(): void
     {
         $userRepository = $this
@@ -181,10 +225,7 @@ final class UserServicePostTest extends AbstractUnitTestCase
         $expected = [
             ['Field email is required'],
             ['Field email must be an email address'],
-            ['Field issuer is required'],
             ['Field password is required'],
-            ['Field tokenId is required'],
-            ['Field tokenPassword is required'],
         ];
         $actual   = $errors;
         $this->assertSame($expected, $actual);
@@ -368,8 +409,9 @@ final class UserServicePostTest extends AbstractUnitTestCase
      * Builds the create-service input from raw usr_* fixture data.
      *
      * toArray() is the response shape and deliberately omits authentication
-     * material; the create validator still requires it on input, so it is
-     * restored here from the raw fixture data.
+     * material; the create validator still requires the password on input, so
+     * it is restored here from the raw fixture data. The token credentials are
+     * not - they are generated server side and cannot be supplied.
      *
      * @param array<string, mixed> $userData
      *
@@ -381,10 +423,7 @@ final class UserServicePostTest extends AbstractUnitTestCase
         $userMapper = $this->container->get(UserMapper::class);
 
         return $userMapper->domain($userData)->toArray() + [
-            'password'      => $userData['usr_password'],
-            'issuer'        => $userData['usr_issuer'],
-            'tokenPassword' => $userData['usr_token_password'],
-            'tokenId'       => $userData['usr_token_id'],
+            'password' => $userData['usr_password'],
         ];
     }
 }

@@ -21,7 +21,7 @@ final class UserSanitizerEnumTest extends AbstractUnitTestCase
 {
     public function testEnum(): void
     {
-        $expected = 17;
+        $expected = 14;
         $actual   = UserSanitizerEnum::cases();
         $this->assertCount($expected, $actual);
 
@@ -103,30 +103,6 @@ final class UserSanitizerEnumTest extends AbstractUnitTestCase
 
         $expected = null;
         $actual   = UserSanitizerEnum::nameSuffix->default();
-        $this->assertSame($expected, $actual);
-
-        $expected = '';
-        $actual   = UserSanitizerEnum::issuer->sanitizer();
-        $this->assertSame($expected, $actual);
-
-        $expected = null;
-        $actual   = UserSanitizerEnum::issuer->default();
-        $this->assertSame($expected, $actual);
-
-        $expected = '';
-        $actual   = UserSanitizerEnum::tokenPassword->sanitizer();
-        $this->assertSame($expected, $actual);
-
-        $expected = null;
-        $actual   = UserSanitizerEnum::tokenPassword->default();
-        $this->assertSame($expected, $actual);
-
-        $expected = '';
-        $actual   = UserSanitizerEnum::tokenId->sanitizer();
-        $this->assertSame($expected, $actual);
-
-        $expected = null;
-        $actual   = UserSanitizerEnum::tokenId->default();
         $this->assertSame($expected, $actual);
 
         $expected = Filter::FILTER_STRIPTAGS;

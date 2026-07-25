@@ -33,9 +33,6 @@ final class UserInput extends AbstractInputValueObject
      * @param string|null $nameMiddle
      * @param string|null $nameLast
      * @param string|null $nameSuffix
-     * @param string|null $issuer
-     * @param string|null $tokenPassword
-     * @param string|null $tokenId
      * @param string|null $preferences
      * @param string|null $createdDate
      * @param int|null    $createdUserId
@@ -52,9 +49,6 @@ final class UserInput extends AbstractInputValueObject
         public readonly ?string $nameMiddle,
         public readonly ?string $nameLast,
         public readonly ?string $nameSuffix,
-        public readonly ?string $issuer,
-        public readonly ?string $tokenPassword,
-        public readonly ?string $tokenId,
         public readonly ?string $preferences,
         public readonly ?string $createdDate,
         public readonly ?int $createdUserId,
@@ -88,9 +82,6 @@ final class UserInput extends AbstractInputValueObject
             isset($sanitized['nameMiddle']) ? (string)$sanitized['nameMiddle'] : null,
             isset($sanitized['nameLast']) ? (string)$sanitized['nameLast'] : null,
             isset($sanitized['nameSuffix']) ? (string)$sanitized['nameSuffix'] : null,
-            isset($sanitized['issuer']) ? (string)$sanitized['issuer'] : null,
-            isset($sanitized['tokenPassword']) ? (string)$sanitized['tokenPassword'] : null,
-            isset($sanitized['tokenId']) ? (string)$sanitized['tokenId'] : null,
             isset($sanitized['preferences']) ? (string)$sanitized['preferences'] : null,
             isset($sanitized['createdDate']) ? (string)$sanitized['createdDate'] : null,
             $createdUserId,

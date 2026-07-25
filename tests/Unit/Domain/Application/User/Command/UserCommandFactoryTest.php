@@ -44,9 +44,6 @@ final class UserCommandFactoryTest extends AbstractUnitTestCase
             'nameMiddle'    => $faker->word(),
             'nameLast'      => $faker->lastName(),
             'nameSuffix'    => $faker->suffix(),
-            'issuer'        => $faker->company(),
-            'tokenPassword' => $faker->password(),
-            'tokenId'       => $faker->uuid(),
             'preferences'   => json_encode(['k' => $faker->word()]),
             'createdDate'   => $faker->date(),
             'createdUserId' => (string)$faker->numberBetween(1, 1000), // string to ensure ABSINT cast
@@ -79,9 +76,6 @@ final class UserCommandFactoryTest extends AbstractUnitTestCase
             'nameMiddle'    => $faker->word(),
             'nameLast'      => $faker->lastName(),
             'nameSuffix'    => $faker->suffix(),
-            'issuer'        => $faker->company(),
-            'tokenPassword' => $faker->password(),
-            'tokenId'       => $faker->uuid(),
             'preferences'   => json_encode(['k' => $faker->word()]),
             'createdDate'   => $faker->date(),
             'createdUserId' => (string)$faker->numberBetween(1, 1000), // string to ensure ABSINT cast
@@ -115,9 +109,6 @@ final class UserCommandFactoryTest extends AbstractUnitTestCase
             'nameMiddle'    => $faker->word(),
             'nameLast'      => $faker->lastName(),
             'nameSuffix'    => $faker->suffix(),
-            'issuer'        => $faker->company(),
-            'tokenPassword' => $faker->password(),
-            'tokenId'       => $faker->uuid(),
             'preferences'   => json_encode(['k' => $faker->word()]),
             'createdDate'   => $faker->date(),
             'createdUserId' => (string)$faker->numberBetween(1, 1000), // string to ensure ABSINT cast
@@ -154,15 +145,6 @@ final class UserCommandFactoryTest extends AbstractUnitTestCase
         $expected = $filter->striptags($input['nameSuffix']);
         $actual   = $command->nameSuffix;
         $this->assertSame($expected, $actual);
-        $expected = $input['issuer'];
-        $actual   = $command->issuer;
-        $this->assertSame($expected, $actual);
-        $expected = $input['tokenPassword'];
-        $actual   = $command->tokenPassword;
-        $this->assertSame($expected, $actual);
-        $expected = $input['tokenId'];
-        $actual   = $command->tokenId;
-        $this->assertSame($expected, $actual);
         $expected = $filter->striptags($input['preferences']);
         $actual   = $command->preferences;
         $this->assertSame($expected, $actual);
@@ -198,9 +180,6 @@ final class UserCommandFactoryTest extends AbstractUnitTestCase
             'nameMiddle'    => $faker->word(),
             'nameLast'      => $faker->lastName(),
             'nameSuffix'    => $faker->suffix(),
-            'issuer'        => $faker->company(),
-            'tokenPassword' => $faker->password(),
-            'tokenId'       => $faker->uuid(),
             'preferences'   => json_encode(['k' => $faker->word()]),
             'createdDate'   => $faker->date(),
             'createdUserId' => (string)$faker->numberBetween(1, 1000), // string to ensure ABSINT cast
@@ -238,15 +217,6 @@ final class UserCommandFactoryTest extends AbstractUnitTestCase
         $this->assertSame($expected, $actual);
         $expected = $filter->striptags($input['nameSuffix']);
         $actual   = $command->nameSuffix;
-        $this->assertSame($expected, $actual);
-        $expected = $input['issuer'];
-        $actual   = $command->issuer;
-        $this->assertSame($expected, $actual);
-        $expected = $input['tokenPassword'];
-        $actual   = $command->tokenPassword;
-        $this->assertSame($expected, $actual);
-        $expected = $input['tokenId'];
-        $actual   = $command->tokenId;
         $this->assertSame($expected, $actual);
         $expected = $filter->striptags($input['preferences']);
         $actual   = $command->preferences;

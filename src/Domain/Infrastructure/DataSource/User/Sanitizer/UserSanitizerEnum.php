@@ -22,7 +22,6 @@ enum UserSanitizerEnum implements SanitizerEnumInterface
     case createdUserId;
     case email;
     case id;
-    case issuer;
     case nameFirst;
     case nameLast;
     case nameMiddle;
@@ -31,8 +30,6 @@ enum UserSanitizerEnum implements SanitizerEnumInterface
     case password;
     case preferences;
     case status;
-    case tokenId;
-    case tokenPassword;
     case updatedDate;
     case updatedUserId;
 
@@ -55,10 +52,7 @@ enum UserSanitizerEnum implements SanitizerEnumInterface
             self::createdUserId,
             self::updatedUserId => Filter::FILTER_ABSINT,
             self::email         => Filter::FILTER_EMAIL,
-            self::password,
-            self::tokenId,
-            self::issuer,
-            self::tokenPassword => '', // Password will be distorted
+            self::password      => '', // Password must not be distorted
             default             => Filter::FILTER_STRIPTAGS
         };
     }
