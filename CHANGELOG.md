@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   36,000 credential attempts per hour per address, and each attempt costs an
   Argon2 verification, which made it a denial-of-service surface as well.
 - Passwords are hashed with Argon2id rather than Argon2i. Existing hashes keep
-  working — `password_verify()` reads the algorithm from the hash — and
+  working - `password_verify()` reads the algorithm from the hash - and
   `Security::needsRehash()` reports which stored hashes are candidates for
   upgrading.
 
@@ -43,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The domain layer is now `Action → Handler → Repository`. The Service, Facade,
-  CommandBus, HandlerLocator, CommandFactory and Command layers are gone —
+  CommandBus, HandlerLocator, CommandFactory and Command layers are gone -
   44 source files whose combined behavior was forwarding an unchanged value to
   the next hop. Handlers receive the sanitized input DTO directly, and each
   action names its handler by concrete type, so the container no longer pins a
@@ -56,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Authorization is still absent: any caller holding a valid token may read and
 write any user or company. `status` also remains client-writable. Both are known
-and deliberately deferred — this release closes the disclosure and the
+and deliberately deferred - this release closes the disclosure and the
 mass-assignment of token credentials, not the missing authorization layer.
 
 ## 1.0.0

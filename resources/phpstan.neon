@@ -3,7 +3,7 @@ includes:
     #
     #   - Three fetchAll()/fetchOne() calls on the query builder. These are
     #     real at runtime, routed through Select::__call(), which no static
-    #     analyser can resolve. They clear when the repositories move to an
+    #     analyzer can resolve. They clear when the repositories move to an
     #     explicit fetch API.
     #   - Phalcon\Support\Collection became generic, so EnvManager needs an
     #     @extends annotation.

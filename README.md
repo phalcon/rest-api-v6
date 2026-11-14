@@ -51,7 +51,7 @@ The folders contain:
 
 ## Quick start (Docker)
 
-Everything runs in Docker — nothing is required on the host but Docker itself.
+Everything runs in Docker - nothing is required on the host but Docker itself.
 
 ```bash
 cp resources/.env.example .env
@@ -92,9 +92,9 @@ Run any of these inside the container with `docker compose exec app <command>`.
 
 The application follows the [ADR pattern][adr_pattern] where the application is split into an `Action` layer, the `Domain` layer and a `Responder` layer.
 
-- `Action` — receives HTTP input, collects and sanitizes request data, and calls a Domain service.
-- `Domain` — contains the application logic. Implements small components, services that map to endpoints, validators, repositories and helpers.
-- `Responder` — builds and emits the HTTP response from a `Payload`.
+- `Action` - receives HTTP input, collects and sanitizes request data, and calls a Domain service.
+- `Domain` - contains the application logic. Implements small components, services that map to endpoints, validators, repositories and helpers.
+- `Responder` - builds and emits the HTTP response from a `Payload`.
 
 Core files live under `src/` and are registered in the DI container in `src/Domain/Infrastructure/Container.php`.
 

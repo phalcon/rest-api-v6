@@ -31,8 +31,9 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
 
@@ -43,7 +44,7 @@ jobs:
           extensions: ${{ env.EXTENSIONS }}
           tools: composer:v2
 
-      # The quality tools need no Phalcon extension: phpstan analyses the
+      # The quality tools need no Phalcon extension: phpstan analyzes the
       # phalcon/phalcon (v6) source pulled in by Composer.
       - name: "Validate composer"
         run: composer validate --no-check-all --no-check-publish
@@ -100,8 +101,9 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
 
@@ -162,8 +164,9 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           # SonarQube needs full history for blame/new-code detection;
           # octocov uses it for the base-branch diff.
@@ -214,7 +217,7 @@ jobs:
       # resources/octocov.pr.yml, floor only on pushes via resources/octocov.yml),
       # stores the baseline report on the default branch, and writes the badge SVG.
       - name: "octocov"
-        uses: k1LoW/octocov-action@b3b6ee60482a667950f87553abf1df63217235d9 # v1.5.1
+        uses: k1LoW/octocov-action@a167dc0dee441b7ffc45e1b862ab55ec0d87f278 # v1.5.2
         with:
           config: ${{ github.event_name == 'pull_request' && 'resources/octocov.pr.yml' || 'resources/octocov.yml' }}
 
