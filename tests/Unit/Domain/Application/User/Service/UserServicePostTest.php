@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Application\User\Service;
 
 use DateTimeImmutable;
-use PayloadInterop\DomainStatus;
 use PDOException;
 use Phalcon\Api\Domain\Application\User\Handler\UserPostHandler;
 use Phalcon\Api\Domain\Application\User\Service\UserPostService;
@@ -22,6 +21,7 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Repository\UserRepository;
 use Phalcon\Api\Domain\Infrastructure\Env\EnvManager;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
+use Phalcon\Domain\Payload\Status;
 use Phalcon\Support\Registry;
 
 use function array_key_first;
@@ -71,11 +71,11 @@ final class UserServicePostTest extends AbstractUnitTestCase
 
         $payload = $service->__invoke($domainData);
 
-        $expected = DomainStatus::ERROR;
+        $expected = Status::ERROR;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -131,11 +131,11 @@ final class UserServicePostTest extends AbstractUnitTestCase
 
         $payload = $service->__invoke($domainData);
 
-        $expected = DomainStatus::ERROR;
+        $expected = Status::ERROR;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -185,11 +185,11 @@ final class UserServicePostTest extends AbstractUnitTestCase
 
         $payload = $service->__invoke($domainData);
 
-        $expected = DomainStatus::INVALID;
+        $expected = Status::NOT_VALID;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -231,11 +231,11 @@ final class UserServicePostTest extends AbstractUnitTestCase
 
         $payload = $service->__invoke($domainData);
 
-        $expected = DomainStatus::CREATED;
+        $expected = Status::CREATED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];
@@ -340,11 +340,11 @@ final class UserServicePostTest extends AbstractUnitTestCase
 
         $payload = $service->__invoke($domainData);
 
-        $expected = DomainStatus::CREATED;
+        $expected = Status::CREATED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];

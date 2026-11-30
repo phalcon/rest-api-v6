@@ -45,7 +45,7 @@ final class CommandBusTest extends AbstractUnitTestCase
                 "Name: $name",
             ],
         ];
-        $actual   = $result->getResult();
+        $actual   = $result->getOutput();
         $this->assertSame($expected, $actual);
     }
 }

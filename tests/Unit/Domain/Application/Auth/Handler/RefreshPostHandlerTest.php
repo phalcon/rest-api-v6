@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Tests\Unit\Domain\Application\Auth\Handler;
 
-use PayloadInterop\DomainStatus;
 use Phalcon\Api\Domain\Application\Auth\Command\AuthCommandFactory;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthLoginPostHandler;
 use Phalcon\Api\Domain\Application\Auth\Handler\AuthRefreshPostHandler;
@@ -22,6 +21,7 @@ use Phalcon\Api\Domain\Infrastructure\Encryption\JWTToken;
 use Phalcon\Api\Domain\Infrastructure\Enums\Http\HttpCodesEnum;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\UsersMigration;
+use Phalcon\Domain\Payload\Status;
 use Phalcon\Encryption\Security\JWT\Token\Item;
 use Phalcon\Encryption\Security\JWT\Token\Token;
 
@@ -37,11 +37,11 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
         $command = $factory->refresh([]);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::UNAUTHORIZED;
+        $expected = Status::NOT_AUTHORIZED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $expected = HttpCodesEnum::AppTokenNotPresent->error();
@@ -117,11 +117,11 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
         $command = $factory->refresh(['token' => '1234']);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::UNAUTHORIZED;
+        $expected = Status::NOT_AUTHORIZED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $expected = ['Incorrect token data'];
@@ -183,11 +183,11 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
         $command = $factory->refresh(['token' => '1234']);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::UNAUTHORIZED;
+        $expected = Status::NOT_AUTHORIZED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $expected = HttpCodesEnum::AppTokenNotValid->error();
@@ -221,21 +221,21 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
         $command = $factory->authenticate($payload);
         $payload = $loginHandler->__invoke($command);
 
-        $expected = DomainStatus::SUCCESS;
+        $expected = Status::SUCCESS;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $result = $payload->getResult();
+        $result = $payload->getOutput();
         $jwt    = $result['data']['jwt'];
 
         $command = $factory->refresh(['token' => $jwt['refreshToken']]);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::SUCCESS;
+        $expected = Status::SUCCESS;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];
@@ -306,11 +306,11 @@ final class RefreshPostHandlerTest extends AbstractUnitTestCase
         $command = $factory->refresh(['token' => '1234']);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::UNAUTHORIZED;
+        $expected = Status::NOT_AUTHORIZED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $expected = HttpCodesEnum::AppTokenInvalidUser->error();

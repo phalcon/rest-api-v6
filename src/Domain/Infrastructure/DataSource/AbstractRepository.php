@@ -17,6 +17,7 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\Company\CompanyTypes;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 use Phalcon\DataMapper\Pdo\Connection;
 use Phalcon\DataMapper\Pdo\Exception\Exception as DataMapperException;
+use Phalcon\DataMapper\Query\Bind;
 use Phalcon\DataMapper\Query\Delete;
 use Phalcon\DataMapper\Query\Insert;
 use Phalcon\DataMapper\Query\Update;
@@ -51,10 +52,10 @@ abstract class AbstractRepository
      */
     public function deleteBy(array $criteria): int
     {
-        $delete = Delete::new($this->connection);
+        $delete = new Delete($this->connection, new Bind());
 
         $statement = $delete
-            ->table($this->table)
+            ->from($this->table)
             ->whereEquals($criteria)
             ->perform()
         ;
@@ -85,7 +86,7 @@ abstract class AbstractRepository
      */
     public function insert(array $columns): int
     {
-        $insert = Insert::new($this->connection);
+        $insert = new Insert($this->connection, new Bind());
         $insert
             ->into($this->table)
             ->columns($columns)
@@ -104,9 +105,9 @@ abstract class AbstractRepository
      */
     public function update(int $recordId, array $columns): int
     {
-        $update = Update::new($this->connection);
+        $update = new Update($this->connection, new Bind());
         $update
-            ->table($this->table)
+            ->from($this->table)
             ->columns($columns)
             ->where($this->idField . ' = ', $recordId)
             ->perform()

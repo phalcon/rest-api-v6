@@ -21,6 +21,7 @@ use function getenv;
 
 /**
  * @phpstan-import-type TSettings from EnvManagerTypes
+ * @extends Collection<mixed>
  */
 class EnvManager extends Collection
 {

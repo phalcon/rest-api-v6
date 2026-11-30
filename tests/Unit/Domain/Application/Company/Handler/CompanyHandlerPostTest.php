@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Application\Company\Handler;
 
 use DateTimeImmutable;
-use PayloadInterop\DomainStatus;
 use PDOException;
 use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPostHandler;
@@ -23,6 +22,7 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper\CompanyMapperInt
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Repository\CompanyRepository;
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
+use Phalcon\Domain\Payload\Status;
 use Phalcon\Support\Registry;
 
 use function array_key_first;
@@ -77,11 +77,11 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $command    = $factory->insert($domainData);
         $payload    = $handler->__invoke($command);
 
-        $expected = DomainStatus::ERROR;
+        $expected = Status::ERROR;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -142,11 +142,11 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $command    = $factory->insert($domainData);
         $payload    = $handler->__invoke($command);
 
-        $expected = DomainStatus::ERROR;
+        $expected = Status::ERROR;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -180,11 +180,11 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $command       = $factory->insert($domainData);
         $payload       = $handler->__invoke($command);
 
-        $expected = DomainStatus::INVALID;
+        $expected = Status::NOT_VALID;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -232,11 +232,11 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $command    = $factory->insert($domainData);
         $payload    = $handler->__invoke($command);
 
-        $expected = DomainStatus::CREATED;
+        $expected = Status::CREATED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];
@@ -349,11 +349,11 @@ final class CompanyHandlerPostTest extends AbstractUnitTestCase
         $command       = $factory->insert($domainData);
         $payload       = $handler->__invoke($command);
 
-        $expected = DomainStatus::CREATED;
+        $expected = Status::CREATED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];
