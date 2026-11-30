@@ -143,8 +143,8 @@ jobs:
         with:
           projectBaseDir: ./
           args: >
-            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
-            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=phalcon
+            -Dsonar.projectKey=phalcon_rest-api-v6
             -Dsonar.sources=src/
             -Dsonar.exclusions=vendor/**,cv/**,tests/**
             -Dsonar.sourceEncoding=UTF-8
