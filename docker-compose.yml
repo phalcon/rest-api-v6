@@ -108,6 +108,33 @@ services:
       retries: 3
       start_period: 5s
 
+  app-8.6:
+    build:
+      dockerfile: ./resources/docker/Dockerfile
+      args:
+        PHP_VERSION: 8.6
+    hostname: rest-api-app-86
+    container_name: "${PROJECT_NAME}-api-8.6"
+    tty: true
+    working_dir: /app
+    volumes:
+      - ./:/app
+    depends_on:
+      - app-db
+      - app-cache
+    networks:
+      - app-network
+    environment:
+      - PHP_IDE_CONFIG=serverName=rest-api-app-86
+      - APP_ENV=development
+      - APP_ENV_ADAPTER=dotenv
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/fpm-ping"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
   app-db:
     container_name: "${PROJECT_NAME}-db"
     image: mariadb:10.6
