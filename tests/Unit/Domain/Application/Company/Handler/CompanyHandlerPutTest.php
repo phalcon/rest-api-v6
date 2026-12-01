@@ -15,7 +15,6 @@ namespace Phalcon\Api\Tests\Unit\Domain\Application\Company\Handler;
 
 use DateTimeImmutable;
 use Faker\Factory;
-use PayloadInterop\DomainStatus;
 use PDOException;
 use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyPutHandler;
@@ -24,6 +23,7 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Repository\CompanyRepos
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapper;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\CompaniesMigration;
+use Phalcon\Domain\Payload\Status;
 use Phalcon\Support\Registry;
 
 use function uniqid;
@@ -83,11 +83,11 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $command = $factory->update($updateCompany);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::ERROR;
+        $expected = Status::ERROR;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -154,11 +154,11 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $command = $factory->update($updateCompany);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::ERROR;
+        $expected = Status::ERROR;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -203,11 +203,11 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $command = $factory->update($updateCompany);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::NOT_FOUND;
+        $expected = Status::NOT_FOUND;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -239,11 +239,11 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $command = $factory->update($updateCompany);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::INVALID;
+        $expected = Status::NOT_VALID;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -292,11 +292,11 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $command       = $factory->update($domainData);
         $payload       = $handler->__invoke($command);
 
-        $expected = DomainStatus::UPDATED;
+        $expected = Status::UPDATED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];
@@ -412,11 +412,11 @@ final class CompanyHandlerPutTest extends AbstractUnitTestCase
         $command       = $factory->update($domainData);
         $payload       = $handler->__invoke($command);
 
-        $expected = DomainStatus::UPDATED;
+        $expected = Status::UPDATED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];

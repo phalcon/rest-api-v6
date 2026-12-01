@@ -19,6 +19,7 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\User\Mapper\UserMapperInterface
 use Phalcon\Api\Domain\Infrastructure\DataSource\User\UserTypes;
 use Phalcon\Api\Domain\Infrastructure\Enums\Common\FlagsEnum;
 use Phalcon\DataMapper\Pdo\Connection;
+use Phalcon\DataMapper\Query\Bind;
 use Phalcon\DataMapper\Query\Select;
 
 /**
@@ -89,14 +90,18 @@ class UserRepository extends AbstractRepository implements UserRepositoryInterfa
      */
     public function findOneBy(array $criteria): ?User
     {
-        $select = Select::new($this->connection);
+        $select = new Select($this->connection, new Bind());
 
-        /** @var TUserRecord $result */
-        $result = $select
+        $select
             ->from($this->table)
             ->whereEquals($criteria)
-            ->fetchOne()
         ;
+
+        /** @var TUserRecord $result */
+        $result = $this->connection->fetchOne(
+            $select->getStatement(),
+            $select->getBindValues()
+        );
 
         if (empty($result)) {
             return null;

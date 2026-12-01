@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Tests\Unit\Domain\Application\Company\Handler;
 
-use PayloadInterop\DomainStatus;
 use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyGetManyHandler;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\CompaniesMigration;
+use Phalcon\Domain\Payload\Status;
 
 use function count;
 use function uniqid;
@@ -47,11 +47,11 @@ final class CompanyHandlerGetManyTest extends AbstractUnitTestCase
         $command = $factory->getMany([]);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::SUCCESS;
+        $expected = Status::SUCCESS;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];
@@ -92,11 +92,11 @@ final class CompanyHandlerGetManyTest extends AbstractUnitTestCase
         $command = $factory->getMany(['page' => 2, 'perPage' => 2]);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::SUCCESS;
+        $expected = Status::SUCCESS;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];
@@ -122,11 +122,11 @@ final class CompanyHandlerGetManyTest extends AbstractUnitTestCase
         $command = $factory->getMany(['name' => $companyName1]);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::SUCCESS;
+        $expected = Status::SUCCESS;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];

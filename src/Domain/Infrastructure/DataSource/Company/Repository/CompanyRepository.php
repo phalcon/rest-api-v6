@@ -20,6 +20,7 @@ use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyCollection;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\DTO\CompanyCriteria;
 use Phalcon\Api\Domain\Infrastructure\DataSource\Company\Mapper\CompanyMapperInterface;
 use Phalcon\DataMapper\Pdo\Connection;
+use Phalcon\DataMapper\Query\Bind;
 use Phalcon\DataMapper\Query\Select;
 
 /**
@@ -53,7 +54,7 @@ class CompanyRepository extends AbstractRepository implements CompanyRepositoryI
      */
     public function find(CompanyCriteria $criteria): CompanyCollection
     {
-        $select = Select::new($this->connection);
+        $select = new Select($this->connection, new Bind());
 
         $select->from($this->table);
 
@@ -62,12 +63,16 @@ class CompanyRepository extends AbstractRepository implements CompanyRepositoryI
             $select->whereEquals($columns);
         }
 
-        /** @var TCompanyRecords $results */
-        $results = $select
-            ->page($criteria->page)
-            ->perPage($criteria->perPage)
-            ->fetchAll()
+        $select
+            ->limit($criteria->perPage)
+            ->offset(($criteria->page - 1) * $criteria->perPage)
         ;
+
+        /** @var TCompanyRecords $results */
+        $results = $this->connection->fetchAll(
+            $select->getStatement(),
+            $select->getBindValues()
+        );
 
         return $this->mapper->domainRows($results);
     }
@@ -98,7 +103,7 @@ class CompanyRepository extends AbstractRepository implements CompanyRepositoryI
      */
     public function findOneBy(array $criteria): ?Company
     {
-        $select = Select::new($this->connection);
+        $select = new Select($this->connection, new Bind());
 
         $select->from($this->table);
 
@@ -107,7 +112,10 @@ class CompanyRepository extends AbstractRepository implements CompanyRepositoryI
         }
 
         /** @var TCompanyRecord $result */
-        $result = $select->fetchOne();
+        $result = $this->connection->fetchOne(
+            $select->getStatement(),
+            $select->getBindValues()
+        );
 
         if (empty($result)) {
             return null;

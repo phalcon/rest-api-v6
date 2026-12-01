@@ -14,11 +14,11 @@ declare(strict_types=1);
 namespace Phalcon\Api\Tests\Unit\Domain\Application\Auth\Service;
 
 use Faker\Factory;
-use PayloadInterop\DomainStatus;
 use Phalcon\Api\Domain\Application\Auth\Service\AuthLoginPostService;
 use Phalcon\Api\Domain\Infrastructure\Enums\Http\HttpCodesEnum;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\UsersMigration;
+use Phalcon\Domain\Payload\Status;
 use PHPUnit\Framework\Attributes\BackupGlobals;
 
 #[BackupGlobals(true)]
@@ -31,11 +31,11 @@ final class LoginPostServiceTest extends AbstractUnitTestCase
 
         $payload = $service->__invoke([]);
 
-        $expected = DomainStatus::UNAUTHORIZED;
+        $expected = Status::NOT_AUTHORIZED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $expected = HttpCodesEnum::AppIncorrectCredentials->error();
@@ -63,11 +63,11 @@ final class LoginPostServiceTest extends AbstractUnitTestCase
 
         $payload = $service->__invoke($payload);
 
-        $expected = DomainStatus::SUCCESS;
+        $expected = Status::SUCCESS;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $data = $actual['data'];
@@ -125,11 +125,11 @@ final class LoginPostServiceTest extends AbstractUnitTestCase
 
         $payload = $service->__invoke($payload);
 
-        $expected = DomainStatus::UNAUTHORIZED;
+        $expected = Status::NOT_AUTHORIZED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $expected = HttpCodesEnum::AppIncorrectCredentials->error();
@@ -157,11 +157,11 @@ final class LoginPostServiceTest extends AbstractUnitTestCase
 
         $payload = $service->__invoke($payload);
 
-        $expected = DomainStatus::UNAUTHORIZED;
+        $expected = Status::NOT_AUTHORIZED;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $expected = HttpCodesEnum::AppIncorrectCredentials->error();

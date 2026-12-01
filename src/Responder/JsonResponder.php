@@ -40,7 +40,7 @@ final class JsonResponder implements ResponderInterface
         ResponseInterface $response,
         Payload $payload
     ): ResponseInterface {
-        $result = $payload->getResult();
+        $result = $payload->getOutput();
 
         /**
          * Check the code, message, data and errors

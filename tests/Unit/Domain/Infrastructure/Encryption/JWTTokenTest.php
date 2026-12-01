@@ -59,7 +59,9 @@ final class JWTTokenTest extends AbstractUnitTestCase
     public function testGetObjectThrowsOnCannotDecodeContent(): void
     {
         $this->expectException(TokenValidationException::class);
-        $this->expectExceptionMessage('Invalid Header (not an array)');
+        $this->expectExceptionMessage(
+            'json_decode error: Malformed UTF-8 characters, possibly incorrectly encoded'
+        );
 
         // Simulate exception by calling with invalid token
         $this->jwtToken->getObject('invalid.token.content');

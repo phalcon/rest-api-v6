@@ -22,19 +22,19 @@ final class AbsInt extends Numericality
     /**
      * @var string|null
      */
-    protected string | null $template = "Field :field is not a valid absolute integer and greater than 0";
+    protected $template = "Field :field is not a valid absolute integer and greater than 0";
 
     /**
      * Executes the validation
      *
      * @param Validation $validation
-     * @param string     $field
+     * @param mixed      $field
      *
      * @return bool
      * @throws Validation\Exception
      * @throws DIException
      */
-    public function validate(Validation $validation, string $field): bool
+    public function validate(Validation $validation, mixed $field): bool
     {
         $result = parent::validate($validation, $field);
 
@@ -42,6 +42,7 @@ final class AbsInt extends Numericality
             return false;
         }
 
+        /** @var string $field */
         /** @var string $value */
         $value = $validation->getValue($field);
 

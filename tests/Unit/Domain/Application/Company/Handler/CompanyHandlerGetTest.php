@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Tests\Unit\Domain\Application\Company\Handler;
 
-use PayloadInterop\DomainStatus;
 use Phalcon\Api\Domain\Application\Company\Command\CompanyCommandFactory;
 use Phalcon\Api\Domain\Application\Company\Handler\CompanyGetHandler;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\CompaniesMigration;
+use Phalcon\Domain\Payload\Status;
 
 use function array_key_first;
 
@@ -33,11 +33,11 @@ final class CompanyHandlerGetTest extends AbstractUnitTestCase
         $command = $factory->get([]);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::NOT_FOUND;
+        $expected = Status::NOT_FOUND;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -62,11 +62,11 @@ final class CompanyHandlerGetTest extends AbstractUnitTestCase
         $command = $factory->get(['id' => $companyId]);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::SUCCESS;
+        $expected = Status::SUCCESS;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $company = $actual['data'];
@@ -144,11 +144,11 @@ final class CompanyHandlerGetTest extends AbstractUnitTestCase
         $command = $factory->get(['id' => 999999]);
         $payload = $handler->__invoke($command);
 
-        $expected = DomainStatus::NOT_FOUND;
+        $expected = Status::NOT_FOUND;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];

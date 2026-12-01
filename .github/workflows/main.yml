@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: read
 
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
 
     strategy:
       fail-fast: true
@@ -42,11 +42,12 @@ jobs:
           - '8.3'
           - '8.4'
           - '8.5'
+          - '8.6'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: "Setup PHP"
-        uses: shivammathur/setup-php@2.35.4
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ env.EXTENSIONS }}
@@ -55,7 +56,7 @@ jobs:
           COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: "Install development dependencies with Composer"
-        uses: "ramsey/composer-install@v3"
+        uses: ramsey/composer-install@26d8a556604053a9612623447203a691f406fbe6 # v4
         with:
           composer-options: "--prefer-dist"
 
@@ -74,7 +75,7 @@ jobs:
       contents: read # to fetch code (actions/checkout)
 
     name: Unit tests / PHP-${{ matrix.php }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
 
     strategy:
       matrix:
@@ -83,6 +84,7 @@ jobs:
           - '8.3'
           - '8.4'
           - '8.5'
+          - '8.6'
 
     services:
       mariadb:
@@ -101,10 +103,10 @@ jobs:
           - "6379:6379"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: "Setup PHP"
-        uses: shivammathur/setup-php@2.35.4
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ env.EXTENSIONS }}
@@ -113,7 +115,7 @@ jobs:
           COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: "Install development dependencies with Composer"
-        uses: "ramsey/composer-install@v3"
+        uses: ramsey/composer-install@26d8a556604053a9612623447203a691f406fbe6 # v4
         with:
           composer-options: "--prefer-dist"
 
@@ -134,15 +136,15 @@ jobs:
           composer test-unit-coverage
 
       - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@v6.0.0
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           projectBaseDir: ./
           args: >
-            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
-            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=phalcon
+            -Dsonar.projectKey=phalcon_rest-api-v6
             -Dsonar.sources=src/
             -Dsonar.exclusions=vendor/**,cv/**,tests/**
             -Dsonar.sourceEncoding=UTF-8

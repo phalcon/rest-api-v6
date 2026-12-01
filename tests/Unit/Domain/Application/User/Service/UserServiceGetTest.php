@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace Phalcon\Api\Tests\Unit\Domain\Application\User\Service;
 
-use PayloadInterop\DomainStatus;
 use Phalcon\Api\Domain\Application\User\Service\UserGetService;
 use Phalcon\Api\Tests\AbstractUnitTestCase;
 use Phalcon\Api\Tests\Fixtures\Domain\Migrations\UsersMigration;
+use Phalcon\Domain\Payload\Status;
 
 use function array_key_first;
 
@@ -29,11 +29,11 @@ final class UserServiceGetTest extends AbstractUnitTestCase
 
         $payload = $service->__invoke([]);
 
-        $expected = DomainStatus::NOT_FOUND;
+        $expected = Status::NOT_FOUND;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];
@@ -58,11 +58,11 @@ final class UserServiceGetTest extends AbstractUnitTestCase
             ]
         );
 
-        $expected = DomainStatus::SUCCESS;
+        $expected = Status::SUCCESS;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('data', $actual);
 
         $user = $actual['data'];
@@ -149,11 +149,11 @@ final class UserServiceGetTest extends AbstractUnitTestCase
             ]
         );
 
-        $expected = DomainStatus::NOT_FOUND;
+        $expected = Status::NOT_FOUND;
         $actual   = $payload->getStatus();
         $this->assertSame($expected, $actual);
 
-        $actual = $payload->getResult();
+        $actual = $payload->getOutput();
         $this->assertArrayHasKey('errors', $actual);
 
         $errors = $actual['errors'];

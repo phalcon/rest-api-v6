@@ -45,11 +45,15 @@ final class ValidateTokenStructureMiddlewareTest extends AbstractUnitTestCase
 
         $this->assertSame([], $data);
 
-        $expected = [
-            ['Invalid Header (not an array)'],
-        ];
-        $actual   = $errors;
-        $this->assertSame($expected, $actual);
+        $this->assertCount(1, $errors);
+        $this->assertCount(1, $errors[0]);
+
+        /**
+         * PHP 8.6 adds the location to the message ("near location 1:1")
+         */
+        $expected = 'json_decode error: Syntax error';
+        $actual   = $errors[0][0];
+        $this->assertStringStartsWith($expected, $actual);
     }
 
     public function testValidateTokenStructureFailureNoDots(): void
