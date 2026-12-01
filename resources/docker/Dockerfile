@@ -7,11 +7,6 @@ ARG GID=1000
 ARG USER=phalcon
 ARG GROUP=phalcon
 
-# hadolint ignore=DL3022
-COPY --from=ghcr.io/mlocati/php-extension-installer \
-        /usr/bin/install-php-extensions \
-        /usr/local/bin/
-
 # This is the folder structure from where compose is run from (root)
 COPY resources/docker/config/ /config/
 
@@ -29,23 +24,38 @@ RUN set -eux \
     && apt update \
 # Install applications \
     && apt install --no-install-recommends --no-install-suggests -q -y \
+      ${PHPIZE_DEPS} \
       apt-utils \
       git \
+      libonig-dev \
+      libtool \
+      libxslt1-dev \
+      libzip-dev \
       nano \
       nginx \
       ssh \
       supervisor \
       unzip \
       zip \
+# Install PIE \
+    && curl -fsSL https://github.com/php/pie/releases/latest/download/pie.phar -o /usr/local/bin/pie \
+    && chmod +x /usr/local/bin/pie \
 # Install base extensions \
-    && install-php-extensions \
-      igbinary \
-      pcov \
-      pdo_mysql \
-      redis \
-      xdebug \
-      xsl \
-      zip \
+    && docker-php-ext-install pdo_mysql xsl zip \
+# The PHP 8.6 image does not have mbstring (the older images have it) \
+    && if ! php -m | grep -qx mbstring; then docker-php-ext-install mbstring; fi \
+# Install the PECL extensions (PIE also enables each extension) \
+    && if php -r 'exit(PHP_VERSION_ID < 80600 ? 0 : 1);'; then \
+        pie install --no-interaction "igbinary/igbinary:^3.2@RC" \
+        && pie install --no-interaction pecl/pcov \
+        && pie install --no-interaction phpredis/phpredis --enable-redis-igbinary \
+        && pie install --no-interaction xdebug/xdebug; \
+    else \
+        pie install --no-interaction igbinary/igbinary:dev-master \
+        && pie install --no-interaction pecl/pcov:dev-develop \
+        && pie install --no-interaction phpredis/phpredis:dev-develop --enable-redis-igbinary \
+        && pie install --no-interaction "xdebug/xdebug:^3.6@alpha"; \
+    fi \
 # Configure PHP-FPM and PHP \
     && mv /usr/local/etc/php/php.ini-production /usr/local/etc/php/php.ini \
     && mv /config/php/fpm-pool.conf /usr/local/etc/php-fpm.d/www.conf \
