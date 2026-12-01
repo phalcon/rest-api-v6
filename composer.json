@@ -19,6 +19,7 @@
     }
   ],
   "require": {
+    "php": ">=8.2",
     "ext-mbstring": "*",
     "ext-pdo": "*",
     "phalcon/phalcon": "^6.0",
@@ -36,7 +37,11 @@
   "autoload": {
     "psr-4": {
       "Phalcon\\Api\\": "src/"
-    }
+    },
+    "exclude-from-classmap": [
+      "tests/support/assets/",
+      "tests/_output/"
+    ]
   },
   "autoload-dev": {
     "psr-4": {

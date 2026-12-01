@@ -35,6 +35,10 @@ The main takeaways that we want to convey to developers are:
 - Part 09 https://youtu.be/CWofDyTdToI
 - Part 10 https://youtu.be/8YUrGAbafaA
 
+## Requirements
+
+- PHP 8.2 or later
+
 ## Directory Structure
 
 The directory structure for this projects follows the recommendations of [pds/skeleton][pds_skeleton]
