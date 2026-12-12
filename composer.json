@@ -19,7 +19,7 @@
     }
   ],
   "require": {
-    "php": ">=8.2",
+    "php": ">=8.2 <9.0",
     "ext-mbstring": "*",
     "ext-pdo": "*",
     "phalcon/phalcon": "^6.0",
@@ -52,7 +52,10 @@
     "preferred-install": "dist",
     "sort-packages": true,
     "optimize-autoloader": true,
-    "cache-dir": ".composer"
+    "cache-dir": ".composer",
+    "platform": {
+      "php": "8.2.99"
+    }
   },
   "replace": {
     "symfony/polyfill-php80": "*",
